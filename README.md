@@ -1,10 +1,10 @@
-**English:** [README_en.md](README_en.md)
-
 <p align="center">
-  <img src="web/assets/pictos-index-favicon.svg" width="56" height="56" alt="Símbolo de PICTOS Index" />
+  <img src="web/assets/pictos-index-favicon.svg" width="100" height="100" alt="Símbolo de PICTOS Index" />
 </p>
 
 <h1 align="center">PICTOS Index</h1>
+
+<p align="center"><em>Español · <a href="README_en.md">English</a></em></p>
 
 <p align="center">
   Instrumento abierto para evaluar la calidad comunicativa de librerías de pictogramas para la CAA.
@@ -111,8 +111,27 @@ Spencer, H. (2026). PICTOS Index: evaluación de calidad pictográfica para la C
 https://github.com/mediafranca/pictos-index
 ```
 
-*Licencias: Apache 2.0 (código) · CC BY 4.0 (rúbrica y documentación de investigación) · CC BY-SA (librerías de ejemplo). Detalle en [LICENSE](LICENSE).*
+*Licencias: Apache-2.0 (código) · CC BY 4.0 (rúbrica y documentación de investigación) · CC BY-SA 4.0 (librerías de ejemplo). Detalle en [NOTICE.es](NOTICE.es).*
 
 ## Cargar una librería
 
 La evaluación individual y la coordinación de un panel usan el mismo selector: puedes elegir un ejemplo, cargar un archivo JSON local o pegar la URL pública de una biblioteca. La dirección debe entregar JSON y permitir lectura entre sitios; una vista previa o un archivo privado no sirven. Si una carga falla, puedes corregir la dirección e intentarlo nuevamente.
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
+  <p>
+    <a href="https://github.com/hspencer/pictos-net">PICTOS</a> ·
+    <a href="https://github.com/mediafranca/pictos-index">PICTOS Index</a> ·
+    <a href="https://github.com/mediafranca/pictos-nlu-schema">NLU Schema</a> ·
+    <a href="https://github.com/mediafranca/pictos-composition-schema">Composition Schema</a> ·
+    <a href="https://github.com/mediafranca/pictos-svg-schema">SVG Schema</a> ·
+    <a href="https://github.com/mediafranca/pictos-api-schema">API Schema</a>
+  </p>
+  <p>Seis repositorios, una iniciativa de <a href="https://mediafranca.net/">MediaFranca</a>.</p>
+  <p>
+    <a href="https://github.com/mediafranca/pictos-index/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/mediafranca/pictos-index" alt="Version"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/mediafranca/pictos-index" alt="License"></a>
+    <a href="https://github.com/mediafranca/pictos-index/issues"><img src="https://img.shields.io/github/issues/mediafranca/pictos-index" alt="Open issues"></a>
+    <a href="https://github.com/mediafranca/pictos-index/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/pictos-index" alt="Last commit"></a>
+  </p>
+</div>

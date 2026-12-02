@@ -1,10 +1,10 @@
-**Castellano:** [README.md](README.md)
-
 <p align="center">
-  <img src="web/assets/pictos-index-favicon.svg" width="56" height="56" alt="PICTOS Index symbol" />
+  <img src="web/assets/pictos-index-favicon.svg" width="100" height="100" alt="PICTOS Index symbol" />
 </p>
 
 <h1 align="center">PICTOS Index</h1>
+
+<p align="center"><em><a href="README.md">Español</a> · English</em></p>
 
 <p align="center">
   An open instrument for evaluating the communicative quality of pictogram libraries for AAC.
@@ -111,8 +111,27 @@ Spencer, H. (2026). PICTOS Index: pictographic quality evaluation for AAC (versi
 https://github.com/mediafranca/pictos-index
 ```
 
-*Licences: Apache 2.0 (code) · CC BY 4.0 (rubric and research documentation) · CC BY-SA (sample libraries). Details in [LICENSE](LICENSE).*
+*Licences: Apache-2.0 (code) · CC BY 4.0 (rubric and research documentation) · CC BY-SA 4.0 (sample libraries). Details in [NOTICE](NOTICE).*
 
 ## Loading a library
 
 Individual evaluation and panel coordination use the same source selector: choose an example, upload a local JSON file or paste a public library URL. The address must serve JSON and permit cross-origin reads; preview pages and private files do not work. If loading fails, correct the address and try again.
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
+  <p>
+    <a href="https://github.com/hspencer/pictos-net">PICTOS</a> ·
+    <a href="https://github.com/mediafranca/pictos-index">PICTOS Index</a> ·
+    <a href="https://github.com/mediafranca/pictos-nlu-schema">NLU Schema</a> ·
+    <a href="https://github.com/mediafranca/pictos-composition-schema">Composition Schema</a> ·
+    <a href="https://github.com/mediafranca/pictos-svg-schema">SVG Schema</a> ·
+    <a href="https://github.com/mediafranca/pictos-api-schema">API Schema</a>
+  </p>
+  <p>Six repositories, one <a href="https://mediafranca.net/">MediaFranca</a> initiative.</p>
+  <p>
+    <a href="https://github.com/mediafranca/pictos-index/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/mediafranca/pictos-index" alt="Version"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/mediafranca/pictos-index" alt="License"></a>
+    <a href="https://github.com/mediafranca/pictos-index/issues"><img src="https://img.shields.io/github/issues/mediafranca/pictos-index" alt="Open issues"></a>
+    <a href="https://github.com/mediafranca/pictos-index/commits/main"><img src="https://img.shields.io/github/last-commit/mediafranca/pictos-index" alt="Last commit"></a>
+  </p>
+</div>

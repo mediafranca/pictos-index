@@ -1,0 +1,27 @@
+PICTOS Index
+An open instrument for evaluating the communicative quality of pictogram
+libraries for Augmentative and Alternative Communication (AAC).
+
+Copyright 2025-2026 Herbert Spencer González
+Project: https://github.com/mediafranca/pictos-index
+Published as part of the MediaFranca initiative <https://mediafranca.net/>
+Software license: Apache License 2.0 (LICENSE)
+
+This repository holds several kinds of work under different terms:
+
+- Source code: Apache License 2.0.
+- Rubric (data/rubric-scale-descriptions.json, docs/rubric.md), evaluation
+  schemas and research documentation: Creative Commons Attribution 4.0
+  International (CC BY 4.0), unless a file says otherwise. They are part of
+  doctoral research at Auckland University of Technology (AUT).
+- Example libraries in examples/: generated with pictos.net and licensed by
+  MediaFranca under Creative Commons Attribution-ShareAlike 4.0 International
+  (CC BY-SA 4.0). Adaptations must credit MediaFranca and be shared under the
+  same terms.
+- Libraries people load into the evaluator are not stored or redistributed by
+  PICTOS Index and keep the license their authors assigned.
+
+Third-party components keep their own licenses: jsPDF (vendored in
+web/vendor/), MIT; Lexend typeface (Google Fonts), SIL Open Font License 1.1.
+
+Spanish notice: NOTICE.es
