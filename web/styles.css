@@ -15,6 +15,7 @@
   --violet-deep: #40069e;
   --violet-pale: #ede9fe;
   --orange: #f97316;
+  --heading-accent: #d87002; /* h3 kicker: 6:1 on --bg */
   --focus: #fbbf24;
   --white: #fff; /* pictogram backgrounds: white in both themes */
   --ink-strong: #fff;
@@ -47,6 +48,7 @@
   --violet: #6d28d9;
   --violet-bright: #5b21b6;
   --focus: #b45309;
+  --heading-accent: #9a4f00; /* #d87002 is only 3.2:1 on light bg */
   --ink-strong: #0b0613;
   --on-accent: #fff;
   --panel: rgb(255 255 255 / .9);
@@ -59,6 +61,7 @@
 }
 
 * { box-sizing: border-box; }
+h3 { color: var(--heading-accent); font-weight: 300; letter-spacing: .1ex; text-transform: uppercase; }
 html { scroll-behavior: smooth; }
 body {
   min-width: 320px;
@@ -214,7 +217,8 @@ button:disabled { cursor: not-allowed; opacity: .42; transform: none !important;
 .about-section { margin-bottom: 6rem; padding-top: 4rem; border-top: 1px solid var(--line); }
 .about-section h2 { margin: 0; max-width: 18ch; font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -.05em; line-height: 1.06; text-wrap: balance; }
 .about-grid { margin-top: 3rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-.about-grid h3, .about-grid p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
+.about-grid p { color: var(--ink-soft); }
+.about-grid h3, .about-grid p { margin: 0; font-size: .95rem; line-height: 1.6; }
 
 .app-shell { padding: 1.25rem 0 3rem; }
 .app-header { display: block; }
