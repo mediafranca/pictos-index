@@ -24,7 +24,7 @@
     "lead": "PICTOS Index evaluates each pictogram in its own right, across six dimensions, and as part of a curated AAC library, attending to the formal coherence and visual grammar of the set. The result is a profile for each pictogram; the average currently computed is provisional and has not been validated.",
     "start": "Begin an evaluation",
     "howLink": "See the procedure",
-    "privacy": "Evaluation data are stored in this browser and exported only when the evaluator chooses.",
+    "privacy": "Evaluation data is stored in this browser. It only leaves it if you export it or agree to publish your evaluation in the library.",
     "clarity": "Clarity",
     "recognition": "Recognition",
     "use": "Use",
@@ -121,7 +121,7 @@
     "researcher": "I research or design AAC resources",
     "none": "I have no previous relationship with or experience of AAC",
     "noticeTitle": "Your data remains in this browser.",
-    "noticeBody": "It will be included only in a file you choose to export; it is not sent automatically.",
+    "noticeBody": "It only leaves it if you export the file or agree to publish your evaluation.",
     "continue": "Continue",
     "required": "Select at least one relationship with AAC.",
     "exclusiveAnnouncement": "No previous experience selected; the other options have been disabled."
@@ -324,7 +324,8 @@
     "continue": "Start with the pictograms",
     "pendingTitle": "Your library is ready",
     "introEnd": "To finish, look at all the pictograms together and answer two questions about the set.",
-    "finish": "Finish and hand in"
+    "finish": "Finish and hand in",
+    "choose": "Choose pictograms"
   },
   "notice": {
     "continue": "Continue",
@@ -337,7 +338,10 @@
     "intro": "Download the PDF report or the JSON data. Your answers also stay saved in this browser.",
     "introProtocol": "Send that JSON file to the panel coordinator. Nothing else is needed. If you cannot find it, download it again with the button.",
     "downloaded": "✓ Your answers have been downloaded to your downloads folder as “{file}”.",
-    "share": "Send the file…"
+    "share": "Send the file…",
+    "partialTitle": "Your results",
+    "partialOne": "1 of the pictograms you chose is still to do. What you finished already counts; the PDF report is enabled once they are complete.",
+    "partialMany": "{count} of the pictograms you chose are still to do. What you finished already counts; the PDF report is enabled once they are complete."
   },
   "theme": {
     "label": "Theme",
@@ -363,5 +367,45 @@
     "withdraw": "**Taking part is voluntary.** You can stop whenever you like: if you do not send the file, there is no data. If you have already sent it, ask the coordinator to delete it.",
     "accept": "I agree to take part and for my answers to be used in this study.",
     "required": "To take part, tick that you agree."
+  },
+  "choice": {
+    "title": "Which pictograms do you want to evaluate?",
+    "intro": "Mark them in the grid. Each one takes between 1 minute 45 seconds and 2 minutes. They are shown without their phrase, because we will first ask you what they communicate.",
+    "all": "Mark all",
+    "clear": "Unmark all",
+    "item": "Pictogram {number}",
+    "itemDone": "Pictogram {number} · evaluated",
+    "none": "No pictograms marked.",
+    "one": "1 pictogram: about {longest} minutes.",
+    "many": "{count} pictograms: between {shortest} and {longest} minutes.",
+    "start": "Start",
+    "finish": "See results",
+    "saved": "You can stop whenever you like: every pictogram you finish counts, even if you do not complete the rest.",
+    "change": "Change selection",
+    "more": "Evaluate more pictograms",
+    "same": "{count} pictograms: about {longest} minutes."
+  },
+  "publish": {
+    "title": "Share your evaluation with the community",
+    "what": "Your evaluation of the set will be published, along with that of each pictogram you finish, as you go.",
+    "data": "We send your relationship with AAC, what you write, your scores and how long you take. **We do not ask for your name**: do not write personal data in your answers.",
+    "visibility": "The page of the library will show how many people evaluated it and the averages, from 3 evaluations. **Only the administration sees your answers.**",
+    "training": "It will be used to **train an open model that generates pictograms**. You can withdraw it, but what a model has already learned cannot be undone.",
+    "accept": "I accept and publish my evaluation",
+    "optional": "This is optional. If you do not publish it, it stays in this browser only.",
+    "sending": "Publishing your evaluation…",
+    "sent": "Your evaluation is published. It is updated with each pictogram you finish.",
+    "code": "Code: {code}. If you clear this browser's data, the administration of Pictos Libraries can withdraw it with this code.",
+    "visit": "View the library",
+    "withdraw": "Withdraw my evaluation",
+    "withdrawConfirm": "Withdraw your evaluation? It will be erased from the published library. Your answers will stay in this browser.",
+    "withdrawn": "Your evaluation was withdrawn.",
+    "retry": "Try again",
+    "errors": {
+      "network": "We could not reach the catalogue. Your answers are still in this browser.",
+      "quota": "Today's limit of evaluations from this connection has been reached. Try again tomorrow.",
+      "rejected": "The catalogue did not accept the evaluation. The library may have changed or been withdrawn. Your answers are still in this browser.",
+      "withdraw": "We could not withdraw your evaluation. It is still published: try again."
+    }
   }
 }

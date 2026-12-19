@@ -23,7 +23,7 @@
 
 Los modelos generativos producen pictogramas en abundancia, y alguien tiene que decir si comunican. PICTOS Index devuelve ese juicio a las personas que los usan, acompañan su uso o los diseñan. Evalúa cada pictograma por sí mismo y también como parte de su librería, y separa dos preguntas que suelen confundirse: si un pictograma **se entiende** sin conocer su frase, y si **sirve** para decirla en una situación concreta.
 
-Todo ocurre en el navegador. No hay cuentas, servidor ni base de datos: las respuestas solo salen del dispositivo como un archivo que la persona decide entregar.
+Todo ocurre en el navegador y no hay cuentas. Las respuestas solo salen del dispositivo como un archivo que la persona decide entregar o, si evalúa por su cuenta una librería de [Librerías Pictos](https://librerias.pictos.net), cuando acepta publicar su evaluación junto a ella.
 
 ## Dos maneras de usarlo
 
@@ -60,8 +60,9 @@ La **[guía del protocolo](docs/protocolo.md)** lo explica paso a paso, con capt
 
 1. **Tú.** La persona declara su relación con la Comunicación Aumentativa y Alternativa (CAA). En el panel, antes acepta el consentimiento.
 2. **Conjunto.** Ve la librería completa, sin frases, y valora su coherencia formal y su gramática visual. En el panel este paso va al final, para que la primera parte se responda sin el conjunto a la vista.
-3. **Pictogramas.** Una pregunta por pantalla. Primero escribe qué cree que comunica cada pictograma, sin conocer su frase. En la evaluación individual, después ve la frase y califica seis dimensiones; en el panel, responde la parte que le toca según su forma.
-4. **Entrega.** Descarga sus resultados. En el panel, el archivo se descarga solo y puede enviarse directamente desde el teléfono.
+3. **Elección.** En la evaluación individual, marca en una cuadrícula, sin frases, los pictogramas que quiere evaluar. El tiempo se suma a la vista: entre 1:45 y 2 minutos por pictograma. Puede no elegir ninguno. Si la librería es del catálogo, aquí puede aceptar publicar su evaluación, que se envía a medida que termina cada pictograma y se puede retirar.
+4. **Pictogramas.** Una pregunta por pantalla. Primero escribe qué cree que comunica cada pictograma, sin conocer su frase. En la evaluación individual, después ve la frase y califica seis dimensiones; en el panel, responde la parte que le toca según su forma.
+5. **Entrega.** Descarga sus resultados. En el panel, el archivo se descarga solo y puede enviarse directamente desde el teléfono.
 
 El avance queda guardado en el navegador, y el instrumento se puede usar por completo con el teclado.
 

@@ -23,7 +23,7 @@
 
 Generative models produce pictograms in abundance, and someone has to say whether they communicate. PICTOS Index returns that judgement to the people who use them, support their use or design them. It evaluates each pictogram on its own and as part of its library, and it separates two questions that are often confused: whether a pictogram **is understood** without knowing its phrase, and whether it **works** for saying it in a specific situation.
 
-Everything happens in the browser. There are no accounts, no server and no database: answers only leave the device as a file the person chooses to hand in.
+Everything happens in the browser and there are no accounts. Answers only leave the device as a file the person chooses to hand in or, when someone evaluates a library from [Pictos Libraries](https://libraries.pictos.net) on their own, when they agree to publish their evaluation next to it.
 
 ## Two ways to use it
 
@@ -60,8 +60,9 @@ The **[protocol guide](docs/protocol.md)** explains it step by step, with screen
 
 1. **You.** The person states their relationship with Augmentative and Alternative Communication (AAC). In a panel, they first accept the consent.
 2. **The set.** They see the whole library, without phrases, and rate its formal coherence and visual grammar. In a panel this step comes last, so that part one is answered without the set in view.
-3. **Pictograms.** One question per screen. First they write what they think each pictogram communicates, without knowing its phrase. In the individual evaluation, they then see the phrase and rate six dimensions; in a panel, they answer the part their form assigns.
-4. **Submit.** They download their results. In a panel, the file downloads by itself and can be sent straight from the phone.
+3. **Choice.** In the individual evaluation, they mark in a grid, without phrases, the pictograms they want to evaluate. The time adds up on screen: between 1:45 and 2 minutes per pictogram. They may choose none. If the library belongs to the catalogue, they can agree here to publish their evaluation, which is sent as each pictogram is finished and can be withdrawn.
+4. **Pictograms.** One question per screen. First they write what they think each pictogram communicates, without knowing its phrase. In the individual evaluation, they then see the phrase and rate six dimensions; in a panel, they answer the part their form assigns.
+5. **Submit.** They download their results. In a panel, the file downloads by itself and can be sent straight from the phone.
 
 Progress is saved in the browser, and the instrument can be used entirely with the keyboard.
 

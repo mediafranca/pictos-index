@@ -24,7 +24,7 @@
     "lead": "PICTOS Index evalúa cada pictograma en sí mismo, según seis dimensiones, y también como parte de una librería curada para la CAA, atendiendo a la coherencia formal y la gramática visual del conjunto. El resultado es un perfil por pictograma; el promedio que hoy se calcula es provisional y no está validado.",
     "start": "Iniciar una evaluación",
     "howLink": "Ver el procedimiento",
-    "privacy": "Los datos de la evaluación se almacenan en este navegador y solo se exportan cuando quien evalúa lo decide.",
+    "privacy": "Los datos de la evaluación se almacenan en este navegador. Solo salen de él si los exportas o si aceptas publicar tu evaluación en la librería.",
     "clarity": "Claridad",
     "recognition": "Reconocimiento",
     "use": "Uso",
@@ -121,7 +121,7 @@
     "researcher": "Investigo o diseño recursos de CAA",
     "none": "No tengo relación ni experiencia previa con la CAA",
     "noticeTitle": "Tus datos permanecen en este navegador.",
-    "noticeBody": "Solo se incluirán en el archivo que decidas exportar; no se envían automáticamente.",
+    "noticeBody": "Solo salen de él si exportas el archivo o si aceptas publicar tu evaluación.",
     "continue": "Continuar",
     "required": "Selecciona al menos una relación con la CAA.",
     "exclusiveAnnouncement": "Se seleccionó sin experiencia previa; se desactivaron las demás opciones."
@@ -324,7 +324,8 @@
     "continue": "Comenzar con los pictogramas",
     "pendingTitle": "Tu librería está lista",
     "introEnd": "Para terminar, mira todos los pictogramas juntos y responde dos preguntas sobre el conjunto.",
-    "finish": "Terminar y entregar"
+    "finish": "Terminar y entregar",
+    "choose": "Elegir pictogramas"
   },
   "notice": {
     "continue": "Continuar",
@@ -337,7 +338,10 @@
     "intro": "Descarga el informe PDF o los datos JSON. Tus respuestas quedan también guardadas en este navegador.",
     "introProtocol": "Envía ese archivo JSON a quien coordina el panel. No hace falta nada más. Si no lo encuentras, descárgalo de nuevo con el botón.",
     "downloaded": "✓ Tus respuestas se descargaron en tu carpeta de descargas como «{file}».",
-    "share": "Enviar el archivo…"
+    "share": "Enviar el archivo…",
+    "partialTitle": "Tus resultados",
+    "partialOne": "Te falta 1 pictograma de los que elegiste. Lo que terminaste ya cuenta; el informe PDF se habilita al completarlos.",
+    "partialMany": "Te faltan {count} pictogramas de los que elegiste. Lo que terminaste ya cuenta; el informe PDF se habilita al completarlos."
   },
   "theme": {
     "label": "Tema",
@@ -363,5 +367,45 @@
     "withdraw": "**Participar es voluntario.** Puedes dejarlo cuando quieras: si no envías el archivo, no hay datos. Si ya lo enviaste, pide a quien coordina que lo borre.",
     "accept": "Acepto participar y que mis respuestas se usen en este estudio.",
     "required": "Para participar, marca que aceptas."
+  },
+  "choice": {
+    "title": "¿Qué pictogramas quieres evaluar?",
+    "intro": "Márcalos en la cuadrícula. Cada uno toma entre 1 minuto 45 segundos y 2 minutos. Se muestran sin su frase, porque primero te preguntaremos qué comunican.",
+    "all": "Marcar todos",
+    "clear": "Desmarcar todos",
+    "item": "Pictograma {number}",
+    "itemDone": "Pictograma {number} · evaluado",
+    "none": "Ningún pictograma marcado.",
+    "one": "1 pictograma: unos {longest} minutos.",
+    "many": "{count} pictogramas: entre {shortest} y {longest} minutos.",
+    "start": "Comenzar",
+    "finish": "Ver resultados",
+    "saved": "Puedes detenerte cuando quieras: cada pictograma que termines cuenta, aunque no completes los demás.",
+    "change": "Cambiar selección",
+    "more": "Evaluar más pictogramas",
+    "same": "{count} pictogramas: unos {longest} minutos."
+  },
+  "publish": {
+    "title": "Comparte tu evaluación con la comunidad",
+    "what": "Se publicará tu evaluación del conjunto y la de cada pictograma que termines, a medida que avances.",
+    "data": "Se envía tu relación con la CAA, lo que escribes, tus puntajes y cuánto tardas. **No pedimos tu nombre**: no escribas datos personales en las respuestas.",
+    "visibility": "En la página de la librería se verá cuántas personas evaluaron y los promedios, desde 3 evaluaciones. **Tus respuestas solo las ve la administración.**",
+    "training": "Se usará para **entrenar un modelo abierto que genera pictogramas**. Puedes retirarla, pero no se podrá deshacer lo que un modelo ya haya aprendido.",
+    "accept": "Acepto y publico mi evaluación",
+    "optional": "Es opcional. Si no la publicas, queda solo en este navegador.",
+    "sending": "Publicando tu evaluación…",
+    "sent": "Tu evaluación está publicada. Se actualiza con cada pictograma que terminas.",
+    "code": "Código: {code}. Si borras los datos de este navegador, la administración de Librerías Pictos puede retirarla con él.",
+    "visit": "Ver la librería",
+    "withdraw": "Retirar mi evaluación",
+    "withdrawConfirm": "¿Retirar tu evaluación? Se borrará de la librería publicada. Tus respuestas seguirán en este navegador.",
+    "withdrawn": "Tu evaluación se retiró.",
+    "retry": "Intentar de nuevo",
+    "errors": {
+      "network": "No pudimos comunicarnos con el catálogo. Tus respuestas siguen en este navegador.",
+      "quota": "Se alcanzó por hoy el límite de evaluaciones desde esta conexión. Inténtalo mañana.",
+      "rejected": "El catálogo no aceptó la evaluación. Es posible que la librería haya cambiado o se haya retirado. Tus respuestas siguen en este navegador.",
+      "withdraw": "No pudimos retirar tu evaluación. Sigue publicada: inténtalo de nuevo."
+    }
   }
 }

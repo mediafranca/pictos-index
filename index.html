@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0613" />
     <!-- The instrument version (SemVer): shown in the header and stamped on every export. Keep in step with package.json. -->
-    <meta name="pictos-index-version" content="4.3.1" />
+    <meta name="pictos-index-version" content="4.4.0" />
     <meta
       name="description" data-i18n-content="meta.description"
       content="PICTOS Index es un instrumento para evaluar la calidad comunicativa de librerías pictográficas."
@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="./web/styles.css" />
   </head>
   <body>
-    <!-- Corner ribbon (wide screens; narrow ones show the inline ribbon instead). -->
+    <!-- Corner ribbon, on the front page only (wide screens; narrow ones show the inline ribbon instead). -->
     <div class="corner-ribbon" role="note">
       <span class="corner-ribbon-band" aria-hidden="true"><svg class="ribbon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span data-i18n="prototype.corner" data-i18n-version>Prototipo</span></span>
       <span class="sr-only" data-i18n="prototype.short" data-i18n-version>Prototipo en construcción: los resultados son experimentales.</span>
@@ -287,7 +287,6 @@
         <header class="app-header">
           <p class="eyebrow" data-i18n="app.eyebrow">Instrumento</p>
           <h1 data-i18n="app.title">Evaluar una librería</h1>
-          <p class="prototype-ribbon" role="note"><svg class="ribbon-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span data-i18n="prototype.short" data-i18n-version>Prototipo en construcción: los resultados son experimentales.</span></p>
         </header>
 
       <nav class="stepper" aria-label="Pasos" data-i18n-aria-label="a11y.steps">
@@ -418,8 +417,47 @@
 
       <section id="step3" class="screen hidden" aria-labelledby="step3Title">
         <h2 id="step3Title" class="sr-only" tabindex="-1" data-i18n="evaluation.title">Evaluación de pictogramas</h2>
-        <div class="eval-progress">
-          <p id="evalPosition" class="muted small" aria-live="polite"></p>
+        <div id="choicePanel" class="choice-panel hidden">
+          <h2 id="choiceTitle" tabindex="-1" data-i18n="choice.title">¿Qué pictogramas quieres evaluar?</h2>
+          <p class="muted" data-i18n="choice.intro">Márcalos en la cuadrícula. Cada uno toma entre 1 minuto 45 segundos y 2 minutos. Se muestran sin su frase, porque primero te preguntaremos qué comunican.</p>
+          <div id="choiceTools" class="choice-tools">
+            <button id="choiceAllBtn" class="secondary-btn" type="button" data-i18n="choice.all">Marcar todos</button>
+            <button id="choiceNoneBtn" class="secondary-btn" type="button" data-i18n="choice.clear">Desmarcar todos</button>
+          </div>
+          <div id="choiceGrid" class="audit-grid" role="group" aria-labelledby="choiceTitle"></div>
+          <div class="choice-bar">
+            <p id="choiceEstimate" role="status"></p>
+            <button id="choiceConfirmBtn" class="primary-btn" type="button">Comenzar</button>
+          </div>
+          <p class="muted small" data-i18n="choice.saved">Puedes detenerte cuando quieras: cada pictograma que termines cuenta, aunque no completes los demás.</p>
+        </div>
+
+        <section id="publishBox" class="publish-box hidden" aria-labelledby="publishTitle">
+          <h3 id="publishTitle" data-i18n="publish.title">Comparte tu evaluación con la comunidad</h3>
+          <div id="publishOffer">
+            <p data-i18n="publish.what">Se publicará tu evaluación del conjunto y la de cada pictograma que termines, a medida que avances.</p>
+            <ul>
+              <li data-i18n="publish.data">Se envía tu relación con la CAA, lo que escribes, tus puntajes y cuánto tardas. No pedimos tu nombre: no escribas datos personales en las respuestas.</li>
+              <li data-i18n="publish.visibility">En la página de la librería se verá cuántas personas evaluaron y los promedios, desde 3 evaluaciones. Tus respuestas solo las ve la administración.</li>
+              <li data-i18n="publish.training">Se usará para entrenar un modelo abierto que genera pictogramas. Puedes retirarla, pero no se podrá deshacer lo que un modelo ya haya aprendido.</li>
+            </ul>
+            <button id="publishBtn" class="secondary-btn" type="button" data-i18n="publish.accept">Acepto y publico mi evaluación</button>
+            <p class="muted small" data-i18n="publish.optional">Es opcional. Si no la publicas, queda solo en este navegador.</p>
+          </div>
+          <div id="publishState" class="hidden">
+            <p id="publishStatus" role="status" tabindex="-1"></p>
+            <p id="publishCode" class="muted small"></p>
+            <div class="choice-tools">
+              <button id="publishRetryBtn" class="secondary-btn hidden" type="button" data-i18n="publish.retry">Intentar de nuevo</button>
+              <a id="publishLink" class="secondary-btn hidden" target="_blank" rel="noopener noreferrer" data-i18n="publish.visit">Ver la librería</a>
+              <button id="withdrawBtn" class="link-btn" type="button" data-i18n="publish.withdraw">Retirar mi evaluación</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="evalProgress" class="eval-progress">
+          <p class="eval-position-line"><span id="evalPosition" class="muted small" aria-live="polite"></span>
+            <button id="changeChoiceBtn" class="link-btn small hidden" type="button" data-i18n="choice.change">Cambiar selección</button></p>
           <progress id="evalProgressBar" max="1" value="0"></progress>
         </div>
 
@@ -479,10 +517,11 @@
         <h2 id="step4Title" tabindex="-1" data-i18n="done.title">Has terminado</h2>
         <p id="doneStatus" class="done-status hidden" role="status"></p>
         <p id="doneIntro" class="muted" data-i18n="done.intro">Descarga el informe PDF o los datos JSON.</p>
-        <div class="final-downloads">
+        <div id="doneActions" class="final-downloads">
           <button id="auditPdfBtn" class="primary-btn" type="button" data-i18n="audit.downloadPdf">Descargar informe PDF</button>
           <button id="auditExportBtn" class="secondary-btn" type="button" data-i18n="audit.downloadJson">Descargar datos JSON</button>
           <button id="shareJsonBtn" class="primary-btn hidden" type="button" data-i18n="done.share">Enviar el archivo…</button>
+          <button id="moreBtn" class="secondary-btn" type="button" data-i18n="choice.more">Evaluar más pictogramas</button>
         </div>
       </section>
       </section>

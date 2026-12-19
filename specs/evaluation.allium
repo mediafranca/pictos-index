@@ -1,7 +1,8 @@
 -- allium: 3
 -- evaluation.allium
--- Status: describes the individual evaluation of version 3. It predates the
---   panel protocol of version 4 (docs/protocol.md), which it does not cover.
+-- Status: the individual evaluation, as implemented. It does not cover the panel
+--   protocol (docs/protocol.md), which keeps its own order: pictograms first,
+--   the set last, nothing to choose and nothing published.
 
 -- Scope: One person evaluating one pictogram library in the browser, from
 --   loading the library to exporting the result.
@@ -12,9 +13,12 @@
 --     communication)
 --   - Per-pictogram evaluation: blind interpretation first, then six
 --     dimensions scored 1-5 against the rubric, giving the PICTOS Index
---   - Library-level evaluation: formal coherence and visual grammar, kept
+--   - Library-level evaluation first: formal coherence and visual grammar, kept
 --     apart from the PICTOS Index
+--   - Choosing which pictograms to evaluate, with the time it takes
 --   - Step gating, completion, JSON and PDF export
+--   - Publishing the evaluation of a library of the community catalogue, and
+--     withdrawing it
 -- Excludes:
 --   - Rubric wording and translations (data/rubric-scale-descriptions.json,
 --     locales/); the spec only needs the dimensions and the scale
@@ -27,6 +31,8 @@
 -- Dependencies:
 --   - The library export format of pictos.net (its Row entity,
 --     visual-reasoning.allium in that project)
+--   - The catalogue that stores published evaluations
+--     (pictos-uploader/specs/evaluations.allium, contract EvaluationExchange)
 
 ------------------------------------------------------------
 -- External Entities
@@ -39,6 +45,7 @@ external entity Library {
     format_version: String?
     exported_at: Timestamp?
     author: String?
+    published_in_catalogue: Boolean  -- loaded from its address in librerias.pictos.net or libraries.pictos.net
 }
 
 -- One row of the library that carries an image. Rows without a usable
@@ -103,11 +110,18 @@ entity Assessment {
     pictograms: Pictogram with library = library
     evaluations: PictogramEvaluation with assessment = this
     library_ratings: LibraryRating with assessment = this
+    choices: PictogramChoice with assessment = this
+    choice_confirmed: Boolean        -- choosing none is a valid choice
+    publication: PublishedEvaluation with assessment = this
     completed_evaluations: evaluations where is_complete
-    -- Only when every pictogram is complete; no average over partial data.
-    overall_pictos_index: if pictograms_complete: mean(completed_evaluations -> pictos_index) else: null
+    -- Of the chosen pictograms, only when all are complete. Always shown with
+    -- how many there are: "8 de 34 pictogramas".
+    overall_pictos_index: if pictograms_complete and choices.count > 0: mean(completed_evaluations -> pictos_index) else: null
 
-    pictograms_complete: completed_evaluations.count = pictograms.count
+    pictograms_complete: choice_confirmed and choices.all(c => c.is_done)
+    pending_choices: choices where not is_done
+    estimated_time_shortest: pending_choices.count * config.pictogram_time_shortest
+    estimated_time_longest: pending_choices.count * config.pictogram_time_longest
     library_complete: library_ratings.count = config.library_property_count
     is_ready: pictograms_complete and library_complete
     is_unfinished: not is_ready
@@ -116,6 +130,24 @@ entity Assessment {
         in_progress -> complete
         complete -> in_progress
     }
+}
+
+-- A pictogram the evaluator decided to evaluate.
+entity PictogramChoice {
+    assessment: Assessment
+    pictogram: Pictogram
+
+    evaluation: PictogramEvaluation with assessment = this.assessment and pictogram = this.pictogram
+    is_done: evaluation?.is_complete ?? false
+}
+
+-- What this device remembers of an evaluation sent to the catalogue.
+entity PublishedEvaluation {
+    assessment: Assessment
+    withdrawal_key: String           -- secret; the only way to change or withdraw it
+    accepted_at: Timestamp
+    published_at: Timestamp?         -- null until the catalogue confirms
+    code: String?                    -- names it to the administration of the catalogue
 }
 
 -- The evaluation of one pictogram within an assessment.
@@ -163,6 +195,9 @@ config {
     max_score: Integer = 5
     dimension_count: Integer = 6
     library_property_count: Integer = 2
+    pictogram_time_shortest: Duration = 105.seconds
+    pictogram_time_longest: Duration = 120.seconds
+    publishing_consent_version: String = "evaluacion-v1"
 }
 
 ------------------------------------------------------------
@@ -179,6 +214,7 @@ rule LoadLibrary {
             Assessment.created(
                 library: library,
                 started_at: now,
+                choice_confirmed: false,
                 status: in_progress
             )
 
@@ -201,9 +237,38 @@ rule SaveProfile {
         -- other option clears "no experience".
 }
 
+rule ChoosePictogram {
+    when: PictogramChosen(assessment, pictogram)
+    requires: assessment.library_complete
+    requires: pictogram in assessment.pictograms
+    requires: not exists PictogramChoice{assessment: assessment, pictogram: pictogram}
+    ensures: PictogramChoice.created(assessment: assessment, pictogram: pictogram)
+}
+
+rule UnchoosePictogram {
+    when: PictogramUnchosen(assessment, choice)
+    requires: not choice.is_done
+    ensures: not exists choice
+
+    @guidance
+        -- Finished pictograms stay in. The answers of an unfinished one are
+        -- kept on the device, in case it is chosen again.
+}
+
+rule ConfirmChoice {
+    when: ChoiceConfirmed(assessment)
+    requires: assessment.library_complete
+    ensures: assessment.choice_confirmed = true
+
+    @guidance
+        -- Goes on to the first chosen pictogram that is not done or, with none
+        -- chosen, to the results. More can be chosen later.
+}
+
 rule StartPictogramEvaluation {
     when: PictogramOpened(assessment, pictogram)
-    requires: pictogram in assessment.pictograms
+    requires: assessment.choice_confirmed
+    requires: exists PictogramChoice{assessment: assessment, pictogram: pictogram}
     requires: not exists PictogramEvaluation{assessment: assessment, pictogram: pictogram}
     ensures: PictogramEvaluation.created(
         assessment: assessment,
@@ -258,7 +323,7 @@ rule RateDimension {
         -- for the interpretation. Dimensions are shown one at a time, in Dimension order; reopening a
         -- pictogram lands on its first unrated dimension. Rating the last
         -- dimension for the first time, with all six rated, moves on to the
-        -- next pictogram, or to the library evaluation after the last one.
+        -- next chosen pictogram, or to the results after the last one.
 }
 
 -- Discards everything recorded for one pictogram.
@@ -272,7 +337,6 @@ rule ClearPictogramEvaluation {
 
 rule RateLibraryProperty {
     when: LibraryPropertyRated(assessment, property, score)
-    requires: assessment.pictograms_complete
     requires: score >= config.min_score and score <= config.max_score
     ensures:
         let existing = LibraryRating{assessment: assessment, property: property}
@@ -290,8 +354,8 @@ rule CompleteAssessment {
         assessment.completed_at = now
 }
 
--- Anything that breaks completion reopens the assessment: clearing a
--- pictogram, or reopening a skipped interpretation.
+-- Anything that breaks completion reopens the assessment: choosing one more
+-- pictogram, clearing one, or reopening a skipped interpretation.
 rule ReopenAssessment {
     when: assessment: Assessment.is_unfinished
     requires: assessment.status = complete
@@ -314,7 +378,8 @@ rule ExportJson {
         -- PICTOS Index. An average whose inputs are not all present is
         -- exported as absent, never as a partial mean: a pictogram's index
         -- needs its six ratings, the overall and per-dimension averages need
-        -- every pictogram complete.
+        -- every chosen pictogram complete. It says how many of the library's
+        -- pictograms were chosen.
 }
 
 rule ExportPdf {
@@ -324,8 +389,55 @@ rule ExportPdf {
 
     @guidance
         -- Built on the device. A cover with the overall PICTOS Index and the
-        -- two library ratings, then one page per pictogram with its image,
+        -- two library ratings, then one page per chosen pictogram with its image,
         -- radar chart, interpretation, six ratings and PICTOS Index.
+}
+
+-- Nothing is sent before the evaluator accepts, and accepting is optional.
+rule AcceptPublishing {
+    when: PublishingAccepted(assessment, consent_version)
+    requires: assessment.library.published_in_catalogue
+    requires: assessment.library_complete
+    requires: assessment.publication = null
+    requires: consent_version = config.publishing_consent_version
+    ensures: PublishedEvaluation.created(assessment: assessment, withdrawal_key: new_secret(), accepted_at: now, published_at: null, code: null)
+    ensures: EvaluationSent(assessment)
+
+    @guidance
+        -- The key is saved before sending, so a retry or a later update is the
+        -- same evaluation and never counts twice.
+}
+
+-- Every finished pictogram is sent when it is finished, not at the end: what
+-- was done is kept even if the planned evaluation is never completed.
+rule SendFinishedPictogram {
+    when: evaluation: PictogramEvaluation.is_complete
+    requires: evaluation.assessment.publication != null
+    ensures: EvaluationSent(evaluation.assessment)
+
+    @guidance
+        -- Also when a finished answer, a library rating or the profile change,
+        -- and when the library is opened again. Sends the library
+        -- ratings and every finished pictogram, one record each. If it fails,
+        -- nothing is lost: it says why, offers to retry, and sends it with the
+        -- next pictogram or the next visit.
+}
+
+rule RememberPublishedEvaluation {
+    when: EvaluationConfirmed(catalogue, assessment, code)
+    ensures: assessment.publication.published_at = now
+    ensures: assessment.publication.code = code
+}
+
+rule WithdrawPublishedEvaluation {
+    when: WithdrawalConfirmed(assessment)
+    requires: exists assessment.publication
+    ensures: WithdrawalSent(assessment.publication.withdrawal_key)
+    ensures: not exists assessment.publication
+
+    @guidance
+        -- Forgotten here only once the catalogue confirms it was erased. The
+        -- answers stay on the device.
 }
 
 ------------------------------------------------------------
@@ -354,6 +466,12 @@ invariant OneRatingPerLibraryProperty {
             (a != b and a.assessment = b.assessment) implies a.property != b.property
 }
 
+invariant OneChoicePerPictogram {
+    for a in PictogramChoices:
+        for b in PictogramChoices:
+            (a != b and a.assessment = b.assessment) implies a.pictogram != b.pictogram
+}
+
 invariant NoExperienceIsExclusive {
     for p in EvaluatorProfiles:
         (no_experience in p.aac_relations) implies p.aac_relations.count = 1
@@ -365,6 +483,20 @@ invariant NoExperienceIsExclusive {
 
 actor Evaluator {
     identified_by: EvaluatorProfile where is_complete
+}
+
+external entity CommunityCatalogue {
+    origin: String
+}
+
+surface CatalogueAnswer {
+    facing catalogue: CommunityCatalogue
+
+    provides:
+        EvaluationConfirmed(catalogue, assessment, code)
+
+    @guidance
+        -- pictos-uploader/specs/evaluations.allium, surface EvaluationReception.
 }
 
 surface LoadLibraryStep {
@@ -381,9 +513,12 @@ surface LoadLibraryStep {
         -- actionable errors. A failed individual import preserves the current
         -- library and saved progress and permits another attempt. Interface
         -- labels and errors are available in Spanish and English.
-    @guarantee StaysOnDevice
-        -- Files, images and progress never leave the browser. Nothing is
-        -- uploaded, including for the PDF.
+    @guarantee StaysOnDeviceUntilPublished
+        -- Files, images and progress never leave the browser, including for the
+        -- PDF. The only exception is the evaluation of a library of the
+        -- catalogue, when the evaluator accepts publishing it
+        -- (PublishEvaluationOffer). The home page, the profile step and the
+        -- README say exactly this.
 
     @guidance
         -- Upload a PICTOS JSON export, paste a public JSON URL or pick one
@@ -404,7 +539,7 @@ surface LibrarySummary {
             p.image_format
 
     @guidance
-        -- Shown in step 1 after loading: name, file, pictogram count, count
+        -- Shown in the library step after loading: name, file, pictogram count, count
         -- per image format, generation model, format version, author and
         -- export date, with a preview carousel of the pictograms in order.
 }
@@ -414,8 +549,7 @@ surface ProfileStep {
         ProfileSubmitted(relations)
 
     @guidance
-        -- Step 2. Reachable once a library is loaded. Several relations may
-        -- be chosen.
+        -- Step 1. Several relations may be chosen.
 }
 
 surface PictogramNavigation {
@@ -423,15 +557,16 @@ surface PictogramNavigation {
     context assessment: Assessment
 
     exposes:
-        for p in assessment.pictograms:
-            p.position
+        for c in assessment.choices:
+            c.pictogram.position
+            c.is_done
 
     provides:
         PictogramOpened(assessment, pictogram)
         JsonExportRequested(assessment, evaluator)
 
     @guidance
-        -- Pictograms are visited in position order. The evaluator may go
+        -- Chosen pictograms are visited in position order. The evaluator may go
         -- back freely but can only move forward from a pictogram whose six
         -- dimensions are rated.
 }
@@ -445,7 +580,7 @@ surface PictogramEvaluationStep {
         evaluation.ratings
         evaluation.pictos_index
         evaluation.assessment.completed_evaluations.count
-        evaluation.assessment.pictograms.count
+        evaluation.assessment.choices.count
 
     provides:
         InterpretationSubmitted(evaluation, text) when evaluation.interpretation = pending
@@ -463,33 +598,132 @@ surface PictogramEvaluationStep {
         -- level for that dimension.
 
     @guidance
-        -- Step 3. Reachable once a library is loaded and the profile is
-        -- complete. A radar chart shows the six ratings.
+        -- Step 3, after the choice, which can be changed at any time. A radar chart shows
+        -- the six ratings.
 }
 
 surface LibraryEvaluationStep {
-    facing evaluator: Evaluator
-    context assessment: Assessment where pictograms_complete
+    context assessment: Assessment
 
     exposes:
         for p in assessment.pictograms:
-            p.category
+            p.position
         assessment.library_ratings
-        assessment.overall_pictos_index
 
     provides:
         LibraryPropertyRated(assessment, property, score)
-        JsonExportRequested(assessment, evaluator) when assessment.library_complete
-        PdfExportRequested(assessment) when assessment.is_ready
 
+    @guarantee PhrasesStayHidden
+        -- The set is seen before any pictogram is interpreted, so the phrases
+        -- are not shown here, nor offered.
     @guarantee LibraryRatingsAreSeparate
         -- Formal coherence and visual grammar describe the set. They are
         -- never added to or averaged with the PICTOS Index of the
         -- pictograms, and the export marks them as excluded.
 
     @guidance
-        -- Step 4. All pictograms in a uniform grid, in original order or by
-        -- category, with utterance labels off by default and toggleable.
+        -- Step 2, once the library is loaded. All pictograms in a uniform grid,
+        -- in original order.
+}
+
+surface PictogramChoiceStep {
+    context assessment: Assessment where library_complete
+
+    exposes:
+        assessment.pictograms.count
+        assessment.choices.count
+        assessment.estimated_time_shortest
+        assessment.estimated_time_longest
+        for p in assessment.pictograms:
+            p.position
+
+    provides:
+        PictogramChosen(assessment, pictogram)
+        PictogramUnchosen(assessment, choice)
+        ChoiceConfirmed(assessment)
+
+    @guarantee ChosenFromTheGrid
+        -- Every pictogram is in a grid and is marked there; "Marcar todos" and
+        -- "Desmarcar todos" help. Nothing is marked at first, and going on
+        -- without any, having evaluated only the library, is allowed.
+        -- Finished pictograms appear as evaluated and cannot be unmarked.
+    @guarantee TimeAddsUp
+        -- The estimate follows every change: "8 pictogramas: entre 14 y 16
+        -- minutos". Each one still to do counts between config.pictogram_time_shortest and
+        -- config.pictogram_time_longest; the total is rounded up to whole
+        -- minutes and shown as one figure when both ends are the same.
+        -- Announced to screen readers.
+    @guarantee PhrasesStayHidden
+        -- The grid shows images without phrases, for the same reason as the
+        -- previous step, and says so. Each one is named by its position.
+    @guarantee CanStopAndContinue
+        -- Says that progress is saved on this device and that finished
+        -- pictograms count even if the rest are not done.
+
+    related:
+        PublishEvaluationOffer(assessment) when assessment.library.published_in_catalogue
+
+    @guidance
+        -- Step 3, before the pictograms one by one.
+}
+
+surface ResultsStep {
+    facing evaluator: Evaluator
+    context assessment: Assessment where library_complete
+
+    exposes:
+        assessment.library_ratings
+        assessment.overall_pictos_index
+        assessment.choices.count
+        assessment.pictograms.count
+
+    provides:
+        JsonExportRequested(assessment, evaluator)
+        PdfExportRequested(assessment) when assessment.is_ready
+
+    related:
+        PublishEvaluationOffer(assessment) when assessment.library.published_in_catalogue
+        PictogramChoiceStep(assessment)
+
+    @guidance
+        -- Step 4. Reachable once the choice is confirmed, even with pictograms
+        -- still to do: it says how many, and the PDF waits for them. Offers publishing first when the library belongs to the
+        -- catalogue, then the files, and evaluating more pictograms. For
+        -- a local file, an example or another address, publishing is not shown.
+}
+
+surface PublishEvaluationOffer {
+    context assessment: Assessment where library_complete and library.published_in_catalogue
+
+    exposes:
+        assessment.completed_evaluations.count
+        assessment.publication.published_at when exists assessment.publication
+        assessment.publication.code when exists assessment.publication
+
+    provides:
+        PublishingAccepted(assessment, consent_version) when assessment.publication = null
+        WithdrawalConfirmed(assessment) when exists assessment.publication
+
+    @guarantee ConsentBeforeSending
+        -- Before sending, in plain words: what is sent (the relationship with
+        -- AAC, what was written, the scores and the time spent; no name), who
+        -- sees it (averages and counts on the page of the library from 3
+        -- evaluations; each answer, only the administration), that it will be
+        -- used to train an open model that generates pictograms, and how to
+        -- withdraw it. Asks not to write personal data in the answers.
+        -- Accepting is its own button; going on without it publishes nothing.
+        -- Offered while choosing, and again with the results.
+    @guarantee SuccessInPlace
+        -- Says that it was published and that it is updated along the way. The
+        -- link to the page of the library, which shows the phrases, appears
+        -- only with the results.
+        -- It does not leave PICTOS Index on its own.
+    @guarantee WithdrawalExplained
+        -- It can be withdrawn from this browser. Without accounts, clearing the
+        -- browser's data loses that possibility: a short code is
+        -- shown, and the administration can erase the evaluation with it. What
+        -- a model already learned cannot be undone, and this is said before
+        -- publishing.
 }
 
 ------------------------------------------------------------
@@ -498,6 +732,8 @@ surface LibraryEvaluationStep {
 
 -- Resolved: a pictogram whose interpretation is pending is incomplete, even with six ratings; 'pending' is the right export label
 -- Resolved: no N/A; every dimension is rated, only the interpretation can be skipped (docs/rubric.md updated)
--- Resolved: the library grid offers a labels toggle, off by default; no enforced unlabelled-then-labelled sequence
+-- Resolved: the library grid shows no phrases: the set is evaluated before the pictograms, and they would give away the interpretation
 -- Resolved: no average is computed unless all its inputs are present
 -- Resolved: one evaluator profile per device, shared by every assessment
+-- Resolved 2026-12-19: evaluating every pictogram takes too long; after the set the evaluator marks in a grid the ones to evaluate, seeing the time
+-- Resolved 2026-12-19: phrases are hidden whenever the whole library is shown; people are not asked whether they knew them

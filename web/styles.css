@@ -558,7 +558,6 @@ textarea { min-height: 9rem; resize: vertical; }
   background: color-mix(in srgb, var(--warn) 10%, transparent); color: var(--ink-soft); font-size: .76rem; line-height: 1.35;
 }
 .ribbon-icon { width: 1rem; height: 1rem; flex: 0 0 auto; color: var(--warn); }
-.app-header .prototype-ribbon { margin: .5rem 0 0; }
 
 /* Two ways to use it */
 .modes-section { padding: 4rem 0 2rem; border-top: 1px solid var(--line); }
@@ -586,7 +585,26 @@ textarea { min-height: 9rem; resize: vertical; }
 }
 .corner-ribbon-band .ribbon-icon { color: currentColor; width: .9rem; height: .9rem; }
 @media (min-width: 1240px) {
-  .corner-ribbon { display: block; }
+  body:has(#homeScreen:not(.hidden)) .corner-ribbon { display: block; }
   .prototype-ribbon { display: none; }
 }
 @media print { .corner-ribbon { display: none !important; } }
+
+/* Choosing pictograms and publishing the evaluation */
+.choice-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .8rem 0; }
+.choice-card { position: relative; cursor: pointer; }
+.choice-card input { position: absolute; top: .6rem; left: .6rem; width: 1.25rem; height: 1.25rem; accent-color: var(--violet); }
+.choice-card span { color: var(--ink-soft); font-size: .75rem; text-align: center; }
+.choice-card:has(input:checked) { border-color: var(--violet); background: var(--tint); }
+.choice-card:has(input:focus-visible) { outline: 3px solid var(--violet); outline-offset: 2px; }
+.choice-card:has(input:disabled) { cursor: default; opacity: .65; }
+.choice-bar {
+  position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem;
+  margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--line-strong); border-radius: .6rem; background: var(--surface-raised);
+}
+.choice-bar p { margin: 0; font-weight: 600; }
+.publish-box { margin: 1rem 0; padding: 1rem 1.2rem; border: 1px solid var(--line-strong); border-radius: .6rem; background: var(--surface-raised); }
+.publish-box h3 { margin-top: 0; }
+.publish-box ul { margin: .5rem 0 1rem; padding-left: 1.2rem; }
+.publish-box li + li { margin-top: .35rem; }
+.eval-position-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin: 0; }

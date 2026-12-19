@@ -2,6 +2,9 @@ import { applyTranslations, getLocale, initI18n, marked, setLocale, t } from "./
 import { initCoordination, isCoordinationRequested } from "./coordination.js";
 import { libraryHash } from "./protocol.js";
 import { readLibraryAddress } from "./library-address.js";
+import {
+  CATALOGUE, PUBLISHING_CONSENT, buildContribution, catalogueId, contentKeys, createWithdrawalKey, estimateMinutes, sendContribution, withdrawContribution,
+} from "./publishing.js";
 
 const DIMENSIONS = [
   { key: "clarity", code: "CLA" },
@@ -58,7 +61,13 @@ const SET_LAST = Boolean(PROTOCOL_FORM);
 const state = {
   rubric: null,
   library: null,
+  // Every pictogram of the library; `items` are the ones this person evaluates.
+  allItems: [],
   items: [],
+  choice: null, // ids chosen in the grid; null until confirmed
+  choosing: false,
+  publication: null, // { key, acceptedAt, sentAt, code } once the person accepts
+  contentKeys: null,
   evalIndex: 0,
   qIndex: 0,
   setIndex: 0,
@@ -135,7 +144,8 @@ function bindElements() {
     "questionPanel", "phraseLine", "evalImage", "guessStage", "guessText", "saveGuessBtn", "skipGuessBtn",
     "dimensionStage", "dimensionTitle", "dimensionDescription", "dimensionOptions",
     "useStage", "useScenario", "useReason", "evalBackBtn",
-    "doneIntro", "doneStatus", "auditExportBtn", "auditPdfBtn", "shareJsonBtn",
+    "doneIntro", "doneStatus", "step4Title", "choicePanel", "choiceTools", "choiceGrid", "choiceEstimate", "choiceAllBtn", "choiceNoneBtn", "choiceConfirmBtn", "changeChoiceBtn", "moreBtn",
+    "evalProgress", "publishBox", "publishOffer", "publishState", "publishBtn", "publishStatus", "publishRetryBtn", "publishCode", "publishLink", "withdrawBtn", "doneActions", "auditExportBtn", "auditPdfBtn", "shareJsonBtn",
   ];
   ids.forEach((id) => { el[id] = document.getElementById(id); });
   el.evalAacRelationInputs = Array.from(document.querySelectorAll('input[name="aacRelations"]'));
@@ -207,6 +217,18 @@ function bindEvents() {
   });
   el.evalBackBtn.addEventListener("click", previousQuestion);
 
+  el.choiceGrid.addEventListener("change", renderChoiceEstimate);
+  el.choiceAllBtn.addEventListener("click", () => markChoices(true));
+  el.choiceNoneBtn.addEventListener("click", () => markChoices(false));
+  el.choiceConfirmBtn.addEventListener("click", confirmChoice);
+  [el.changeChoiceBtn, el.moreBtn].forEach((button) => button.addEventListener("click", () => {
+    state.choosing = true;
+    goToStep(3);
+  }));
+  el.publishBtn.addEventListener("click", acceptPublishing);
+  el.publishRetryBtn.addEventListener("click", syncPublication);
+  el.withdrawBtn.addEventListener("click", withdrawPublication);
+
   el.auditExportBtn.addEventListener("click", exportEvaluationJson);
   el.auditPdfBtn.addEventListener("click", exportEvaluationPdf);
 }
@@ -240,7 +262,11 @@ function onLanguageChange(event) {
   applyTranslations();
   applyTheme();
   if (state.library) renderLibrarySummary();
-  if (state.items.length && !el.step3.classList.contains("hidden")) renderCurrentEvalItem();
+  if (!el.step3.classList.contains("hidden")) {
+    if (isChoosing() && state.allItems.length) renderChoice(choiceInputs().filter((input) => input.checked).map((input) => input.value));
+    else if (state.items.length) renderCurrentEvalItem();
+  }
+  if (!el.step4.classList.contains("hidden")) renderDone();
 }
 
 function showHome(moveFocus = true) {
@@ -265,10 +291,14 @@ function goToStep(step, moveFocus = true) {
     else button.removeAttribute("aria-current");
   });
 
-  if (step === 3) enterPictograms();
+  if (step === 3) {
+    if (isChoosing()) renderChoice();
+    else enterPictograms();
+  }
+  if (step === 4) renderDone();
 
   if (moveFocus) {
-    if (step !== 3) document.getElementById(`step${step}Title`)?.focus({ preventScroll: true });
+    if (step !== 3 || isChoosing()) document.getElementById(isChoosing() && step === 3 ? "choiceTitle" : `step${step}Title`)?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -282,15 +312,17 @@ function announce(message) {
 }
 function updateStepLocks() {
   const hasProfile = isProfileComplete(state.evaluatorProfile);
-  const loaded = state.items.length > 0;
+  const loaded = state.allItems.length > 0;
   const setDone = loaded && isLibraryAssessmentComplete();
   const pictogramsDone = loaded && countCompletedItems() === state.items.length;
+  // On your own the results are open as soon as the pictograms are chosen: what is finished counts.
+  const resultsOpen = PROTOCOL_FORM ? pictogramsDone : Boolean(state.choice);
 
   // In the protocol the set comes after the pictograms; until then step 2 only loads the library.
   document.body.classList.toggle("set-pending", SET_LAST && !pictogramsDone);
   el.stepBtn2.disabled = !(hasProfile && (!SET_LAST || !loaded || pictogramsDone));
   el.stepBtn3.disabled = !(hasProfile && (SET_LAST ? loaded : setDone));
-  el.stepBtn4.disabled = !(hasProfile && setDone && pictogramsDone);
+  el.stepBtn4.disabled = !(hasProfile && setDone && resultsOpen);
 }
 
 function isSetPending() {
@@ -331,7 +363,7 @@ async function loadLinkedLibrary() {
     const response = await fetch(LIBRARY_URL, { mode: "cors" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
-    loadLibraryPayload(payload, decodeURIComponent(LIBRARY_URL.pathname.split("/").pop() || "library.json"));
+    loadLibraryPayload(payload, decodeURIComponent(LIBRARY_URL.pathname.split("/").pop() || "library.json"), { address: LIBRARY_URL });
     el.libraryStatus.classList.add("sr-only");
   } catch (error) {
     console.error(error);
@@ -358,9 +390,9 @@ async function useIndividualLibraryAddress(address) {
   el.libraryStatus.classList.remove("sr-only");
   el.libraryStatus.textContent = t("coordination.checking");
   try {
-    const { payload, fileName } = await readLibraryAddress(address, { baseUrl: window.location.href });
+    const { payload, fileName, url } = await readLibraryAddress(address, { baseUrl: window.location.href });
     if (request !== libraryAddressRequest) return;
-    if (!loadLibraryPayload(payload, fileName, { reportInvalid: false })) {
+    if (!loadLibraryPayload(payload, fileName, { reportInvalid: false, address: url })) {
       el.libraryStatus.textContent = t("coordination.notALibrary");
     }
   } catch (error) {
@@ -370,7 +402,7 @@ async function useIndividualLibraryAddress(address) {
   }
 }
 
-function loadLibraryPayload(payload, fileName, { reportInvalid = true } = {}) {
+function loadLibraryPayload(payload, fileName, { reportInvalid = true, address = null } = {}) {
   const { items } = parseLibraryPayload(payload);
   if (!items.length) {
     if (reportInvalid) alert(t("alerts.noImages"));
@@ -382,6 +414,7 @@ function loadLibraryPayload(payload, fileName, { reportInvalid = true } = {}) {
     return counts;
   }, {});
 
+  state.allItems = items;
   state.items = items;
   state.library = {
     fileName,
@@ -395,6 +428,7 @@ function loadLibraryPayload(payload, fileName, { reportInvalid = true } = {}) {
     imageFormats,
     domainContext: String(payload.config?.domainContext || "").trim() || null,
     contentHash: null,
+    catalogueId: PROTOCOL_FORM ? null : catalogueId(address),
     key: buildLibraryStorageKey(payload, items)
       + (PROTOCOL_FORM ? `:${PROTOCOL_VERSION}:${PROTOCOL_FORM}` : "")
       + (PARTICIPANT ? `:p${PARTICIPANT}` : ""),
@@ -406,12 +440,20 @@ function loadLibraryPayload(payload, fileName, { reportInvalid = true } = {}) {
   state.evaluations = new Map();
   state.libraryAssessment = createEmptyLibraryAssessment();
   state.protocol = null;
+  state.choice = null;
+  state.choosing = false;
+  state.publication = null;
+  clearPublishingError();
+  state.contentKeys = state.library.catalogueId ? contentKeys(payload.rows) : null;
+  state.contentKeys?.catch(() => {}); // reported when sending
   loadStoredEvaluations();
   if (!state.assessment) state.assessment = createAssessmentIdentity();
   if (PROTOCOL_FORM) applyProtocolPlan(payload);
   const library = state.library;
   libraryHash(payload.rows).then((hash) => { library.contentHash = hash; }).catch(() => {});
 
+  // Something finished while offline, or just before closing, is sent now.
+  syncPublication();
   state.setIndex = isLibraryAssessmentComplete() ? LIBRARY_DIMENSIONS.length - 1 : 0;
   renderLibrarySummary();
   updateStepLocks();
@@ -604,7 +646,7 @@ function utf8ToBase64(value) {
 // about the set before any single pictogram is seen.
 function renderLibrarySummary() {
   if (!state.library) return;
-  el.libraryStatus.textContent = t("library.successStatus", { count: state.items.length });
+  el.libraryStatus.textContent = t("library.successStatus", { count: state.allItems.length });
   el.step2Title.textContent = t(isSetPending() ? "set.pendingTitle" : "set.title");
   el.libraryLoader.classList.add("hidden");
   el.libraryLoaded.classList.remove("hidden");
@@ -613,10 +655,10 @@ function renderLibrarySummary() {
   el.loadedLibraryContext.textContent = state.library.domainContext
     ? t("library.contextLabel", { context: state.library.domainContext })
     : "";
-  el.loadedLibraryCount.textContent = t("library.pictogramCount", { count: state.items.length });
+  el.loadedLibraryCount.textContent = t("library.pictogramCount", { count: state.allItems.length });
 
   el.auditGrid.innerHTML = "";
-  state.items.forEach((item) => {
+  state.allItems.forEach((item) => {
     const figure = document.createElement("figure");
     figure.className = "audit-card";
     const image = document.createElement("img");
@@ -651,6 +693,7 @@ function onEvaluatorSubmit(event) {
   state.evaluatorProfile = profile;
   localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
   persistEvaluations();
+  syncPublication();
   updateStepLocks();
   goToStep(SET_LAST && state.items.length ? 3 : 2);
 }
@@ -750,8 +793,184 @@ function firstSightedIndex() {
   return state.items.findIndex((item) => item.pass === "sighted");
 }
 
+// ── Choosing pictograms (individual evaluation only) ──
+
+function isChoosing() {
+  return !PROTOCOL_FORM && (state.choosing || !state.choice);
+}
+
+const isDone = (item) => isRecordComplete(state.evaluations.get(item.id), item);
+const hasAnswers = (item) => {
+  const record = state.evaluations.get(item.id);
+  return Boolean(record && (record.guess || record.guessSkipped));
+};
+
+function renderChoice(checked = null) {
+  el.choicePanel.classList.remove("hidden");
+  [el.evalProgress, el.noticePanel, el.questionPanel, el.step3Nav].forEach((node) => node.classList.add("hidden"));
+  // Answers given before choosing existed, or before reloading, come already marked.
+  const marked = new Set(checked || state.choice || state.allItems.filter(hasAnswers).map((item) => item.id));
+  el.choiceGrid.replaceChildren(...state.allItems.map((item, index) => {
+    const done = isDone(item);
+    const label = document.createElement("label");
+    label.className = "audit-card choice-card";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = item.id;
+    input.checked = done || marked.has(item.id);
+    input.disabled = done;
+    const image = document.createElement("img");
+    setImage(image, item.imageSrc, t("evaluation.imageFallback"));
+    image.alt = ""; // the phrase would give the meaning away: the number names it
+    const caption = document.createElement("span");
+    caption.textContent = t(done ? "choice.itemDone" : "choice.item", { number: index + 1 });
+    label.append(input, image, caption);
+    return label;
+  }));
+  renderChoiceEstimate();
+  renderPublishing();
+}
+
+const choiceInputs = () => [...el.choiceGrid.querySelectorAll("input")];
+
+function markChoices(checked) {
+  choiceInputs().forEach((input) => { if (!input.disabled) input.checked = checked; });
+  renderChoiceEstimate();
+}
+
+function renderChoiceEstimate() {
+  const pending = choiceInputs().filter((input) => input.checked && !input.disabled).length;
+  const { shortest, longest } = estimateMinutes(pending);
+  const key = pending === 0 ? "choice.none" : pending === 1 ? "choice.one" : shortest === longest ? "choice.same" : "choice.many";
+  el.choiceEstimate.textContent = t(key, { count: pending, shortest, longest });
+  el.choiceConfirmBtn.textContent = t(pending ? "choice.start" : "choice.finish");
+}
+
+function applyChoice(ids) {
+  state.choice = ids;
+  const chosen = new Set(ids);
+  state.items = state.allItems.filter((item) => chosen.has(item.id) || isDone(item));
+}
+
+function confirmChoice() {
+  applyChoice(choiceInputs().filter((input) => input.checked).map((input) => input.value));
+  state.choosing = false;
+  persistEvaluations();
+  updateStepLocks();
+  goToStep(state.items.every(isDone) ? 4 : 3);
+}
+
+function renderDone() {
+  if (PROTOCOL_FORM) return;
+  const pending = state.items.filter((item) => !isDone(item)).length;
+  el.step4Title.textContent = t(pending ? "done.partialTitle" : "done.title");
+  el.doneIntro.textContent = pending ? t(pending === 1 ? "done.partialOne" : "done.partialMany", { count: pending }) : t("done.intro");
+  el.auditPdfBtn.disabled = pending > 0;
+  el.moreBtn.classList.toggle("hidden", state.allItems.every(isDone));
+  renderPublishing();
+}
+
+// ── Publishing in the community catalogue ──
+
+// The same box appears while choosing and at the end; the library's page is only linked
+// at the end, because it shows the phrases.
+function renderPublishing() {
+  const available = Boolean(state.library?.catalogueId) && !PROTOCOL_FORM;
+  const finished = !el.step4.classList.contains("hidden");
+  (finished ? el.doneActions : el.choiceTools).before(el.publishBox);
+  el.publishBox.classList.toggle("hidden", !available);
+  if (!available) return;
+  const { publication } = state;
+  el.publishOffer.classList.toggle("hidden", Boolean(publication));
+  el.publishState.classList.toggle("hidden", !publication);
+  el.publishLink.classList.toggle("hidden", !finished || !publication?.sentAt);
+  el.publishLink.href = `${getLocale() === "en-GB" ? "https://libraries.pictos.net" : CATALOGUE}/biblioteca/${state.library.catalogueId}`;
+  el.publishCode.textContent = publication?.code ? t("publish.code", { code: publication.code }) : "";
+  if (publication && !el.publishStatus.dataset.error) el.publishStatus.textContent = t(publication.sentAt ? "publish.sent" : "publish.sending");
+}
+
+function publishingFailed(reason) {
+  el.publishStatus.dataset.error = "1";
+  el.publishStatus.textContent = t(`publish.errors.${reason}`);
+  el.publishRetryBtn.classList.remove("hidden");
+}
+
+function clearPublishingError() {
+  delete el.publishStatus.dataset.error;
+  el.publishRetryBtn.classList.add("hidden");
+}
+
+function acceptPublishing() {
+  // Saved before sending: a retry is the same evaluation, never a second one.
+  state.publication = { key: createWithdrawalKey(), consent: PUBLISHING_CONSENT, acceptedAt: new Date().toISOString(), sentAt: null, code: null };
+  persistEvaluations();
+  renderPublishing();
+  el.publishStatus.focus({ preventScroll: true });
+  syncPublication();
+}
+
+// Sends everything finished so far, whole. Calls made while one is in flight are joined in the next.
+let sending = null;
+let sendAgain = false;
+async function syncPublication() {
+  if (!state.publication || !state.library?.catalogueId || !isLibraryAssessmentComplete()) return;
+  if (sending) { sendAgain = true; return; }
+  const { publication, library } = state;
+  const current = () => state.publication === publication;
+  clearPublishingError();
+  sending = (async () => {
+    do {
+      sendAgain = false;
+      const keys = await state.contentKeys;
+      if (!current()) return;
+      const answer = await sendContribution(buildContribution({
+        library: library.catalogueId, keys, aacRelations: state.evaluatorProfile.aacRelations,
+        instrumentVersion: APP_VERSION, locale: getLocale(), setScores: state.libraryAssessment.scores,
+        records: state.allItems.filter(isDone).map((item) => ({ ...state.evaluations.get(item.id), index: item.index })),
+      }), publication.key);
+      publication.sentAt = new Date().toISOString();
+      publication.code = answer.code;
+      if (current()) persistEvaluations();
+    } while (sendAgain && current());
+  })();
+  try {
+    await sending;
+  } catch (error) {
+    if (current()) publishingFailed(error.reason || "network");
+  } finally {
+    sending = null;
+    renderPublishing();
+  }
+}
+
+async function withdrawPublication() {
+  const { publication } = state;
+  if (!publication || !confirm(t("publish.withdrawConfirm"))) return;
+  el.withdrawBtn.disabled = true;
+  clearPublishingError();
+  try {
+    await sending?.catch(() => {}); // an answer in flight would publish it again
+    await withdrawContribution(publication.key);
+    if (state.publication === publication) {
+      state.publication = null;
+      persistEvaluations();
+      announce(t("publish.withdrawn"));
+    }
+  } catch {
+    publishingFailed("withdraw");
+  } finally {
+    el.withdrawBtn.disabled = false;
+    renderPublishing();
+  }
+}
+
 // Resume at the first unanswered question of the first unfinished pictogram.
 function enterPictograms() {
+  el.choicePanel.classList.add("hidden");
+  el.publishBox.classList.add("hidden");
+  el.evalProgress.classList.remove("hidden");
+  el.changeChoiceBtn.classList.toggle("hidden", Boolean(PROTOCOL_FORM));
+  if (!state.items.length) return;
   const pending = state.items.findIndex((item) => !isRecordComplete(state.evaluations.get(item.id)));
   // With everything answered, the protocol reopens on the last (sighted) item, never on a blind one.
   state.evalIndex = pending === -1 ? (PROTOCOL_FORM ? state.items.length - 1 : 0) : pending;
@@ -914,6 +1133,7 @@ function saveRecord(item, record) {
   state.evaluations.set(item.id, record);
   persistEvaluations();
   updateStepLocks();
+  if (isRecordComplete(record, item)) syncPublication();
 }
 
 function saveGuess(skipped) {
@@ -1087,6 +1307,7 @@ function renderSetQuestion(focus = true) {
       };
       persistEvaluations();
       updateStepLocks();
+      syncPublication();
       renderSetNext();
     },
     () => changeSetQuestion(1),
@@ -1101,7 +1322,7 @@ function renderSetNext() {
     return;
   }
   const last = state.setIndex === LIBRARY_DIMENSIONS.length - 1;
-  el.step2NextBtn.textContent = t(last ? (SET_LAST ? "set.finish" : "set.continue") : "nav.next");
+  el.step2NextBtn.textContent = t(last ? (SET_LAST ? "set.finish" : "set.choose") : "nav.next");
   el.step2NextBtn.disabled = last
     ? !isLibraryAssessmentComplete()
     : normalizeScore(state.libraryAssessment?.scores?.[LIBRARY_DIMENSIONS[state.setIndex]]) === null;
@@ -1200,7 +1421,7 @@ function persistEvaluations() {
   if (!state.library) return;
   const key = LIBRARY_STORAGE_PREFIX + state.library.key;
   if (!state.assessment) state.assessment = createAssessmentIdentity();
-  const isComplete = state.items.length > 0
+  const isComplete = (state.items.length > 0 || Boolean(state.choice))
     && countCompletedItems() === state.items.length
     && isLibraryAssessmentComplete();
   if (isComplete && !state.assessment.completedAt) state.assessment.completedAt = new Date().toISOString();
@@ -1210,6 +1431,8 @@ function persistEvaluations() {
     assessment: state.assessment,
     evaluations: Array.from(state.evaluations.values()),
     libraryAssessment: state.libraryAssessment,
+    choice: state.choice,
+    publication: state.publication,
   };
   localStorage.setItem(key, JSON.stringify(payload));
 }
@@ -1240,6 +1463,10 @@ function loadStoredEvaluations() {
       });
     }
     state.evaluations = map;
+    if (!PROTOCOL_FORM) {
+      if (Array.isArray(parsed.choice)) applyChoice(parsed.choice);
+      if (typeof parsed.publication?.key === "string") state.publication = parsed.publication;
+    }
     if (state.assessment
       && (countCompletedItems() !== state.items.length || !isLibraryAssessmentComplete())) {
       state.assessment.completedAt = null;
@@ -1276,17 +1503,17 @@ function countCompletedItems() {
 
 // A pending interpretation (never answered, or skipped and reopened) leaves the
 // pictogram incomplete, whatever its ratings.
-function isRecordComplete(record) {
+function isRecordComplete(record, item = null) {
   if (!record) return false;
   const interpreted = record.guessSkipped || Boolean(record.guess && record.guess.trim());
-  const pass = state.items.find((item) => item.id === record.itemId)?.pass;
+  const pass = (item || state.items.find((candidate) => candidate.id === record.itemId))?.pass;
   if (pass === "blind") return interpreted;
   if (pass === "sighted") return USE_ANSWERS.includes(record.use);
   return interpreted && hasAllDimensionsScored(record.scores);
 }
 
 function exportEvaluationJson() {
-  if (!state.library || !state.items.length) {
+  if (!state.library || !state.allItems.length) {
     alert(t("alerts.loadFirst"));
     return;
   }
@@ -1343,7 +1570,7 @@ function buildExportPayload() {
   });
 
   const payload = {
-    schemaVersion: "pictos-index-library-evaluation-1.6.0",
+    schemaVersion: "pictos-index-library-evaluation-1.7.0",
     instrumentVersion: APP_VERSION,
     exportedAt: new Date().toISOString(),
     uiLocale: getLocale(),
@@ -1356,6 +1583,8 @@ function buildExportPayload() {
       devicePixelRatio: window.devicePixelRatio || 1,
       viewport: [window.innerWidth, window.innerHeight],
     },
+    // The averages are of the chosen pictograms, not of the whole library.
+    selection: { chosen: state.items.length, available: state.allItems.length },
     summary: buildSummary(),
     libraryAssessment: {
       scores: {
@@ -1372,7 +1601,7 @@ function buildExportPayload() {
 }
 
 async function exportEvaluationPdf() {
-  if (!state.library || !state.items.length) {
+  if (!state.library || !state.allItems.length) {
     alert(t("alerts.loadFirst"));
     return;
   }
@@ -1482,7 +1711,7 @@ function drawPdfCover(pdf, payload) {
   pdf.setFont(pdfFont, "normal");
   pdf.setTextColor(...PDF_SOFT);
   pdf.setFontSize(10);
-  pdf.text(t("pdf.completedItems", { completed: summary.completedItems, total: summary.totalItems }), 18, 132);
+  pdf.text(t("pdf.completedItems", { completed: summary.completedItems, total: state.allItems.length }), 18, 132);
   pdf.text(t("pdf.exportedAt", { date: formatPdfDate(payload.exportedAt) }), 18, 140);
   pdf.text(t("pdf.locale", { locale: payload.uiLocale }), 18, 148);
 
@@ -1675,7 +1904,7 @@ async function rasterizeImageSource(source) {
 }
 
 function formatPdfScore(value) {
-  const numeric = Number(value);
+  const numeric = value === null ? NaN : Number(value);
   return Number.isFinite(numeric) ? numeric.toFixed(2) : "-";
 }
 
