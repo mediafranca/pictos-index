@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "PICTOS Index · Calidad pictográfica",
-    "description": "PICTOS Index es un instrumento para evaluar la calidad de pictogramas y de librerías pictográficas destinadas a la Comunicación Aumentativa y Alternativa."
+    "title": "Índice PICTOS · Calidad pictográfica",
+    "description": "El Índice PICTOS es un instrumento para evaluar la calidad de pictogramas y de librerías pictográficas destinadas a la Comunicación Aumentativa y Alternativa."
   },
   "language": {
     "label": "Idioma de la interfaz"
@@ -13,7 +13,7 @@
   },
   "a11y": {
     "skip": "Saltar al contenido",
-    "brandHome": "PICTOS Index, volver a la portada",
+    "brandHome": "Índice PICTOS, volver a la portada",
     "instrument": "Instrumento de evaluación",
     "steps": "Pasos",
     "dimensions": "Las seis dimensiones de evaluación por pictograma; en conjunto, forman el perfil del pictograma"
@@ -21,7 +21,7 @@
   "home": {
     "eyebrow": "Comunicación Aumentativa y Alternativa",
     "title": "Un índice de calidad pictográfica",
-    "lead": "PICTOS Index evalúa cada pictograma en sí mismo, según seis dimensiones, y también como parte de una librería curada para la CAA, atendiendo a la coherencia formal y la gramática visual del conjunto. El resultado es un perfil por pictograma; el promedio que hoy se calcula es provisional y no está validado.",
+    "lead": "El Índice PICTOS evalúa cada pictograma en sí mismo, según seis dimensiones, y también como parte de una librería curada para la CAA, atendiendo a la coherencia formal y la gramática visual del conjunto. El resultado es un perfil por pictograma; el promedio que hoy se calcula es provisional y no está validado.",
     "start": "Iniciar una evaluación",
     "howLink": "Ver el procedimiento",
     "privacy": "Los datos de la evaluación se almacenan en este navegador. Solo salen de él si los exportas o si aceptas publicar tu evaluación en la librería.",
@@ -58,7 +58,7 @@
     "body": "Un pictograma puede reconocerse con facilidad y, aun así, representar mal su referente, excluir a parte de sus usuarios o resultar ajeno a su contexto cultural. Por eso el índice integra eficacia comunicativa, accesibilidad cognitiva, pertinencia cultural y calidad formal, y examina cada pictograma tanto aislado como dentro del sistema al que pertenece."
   },
   "about": {
-    "eyebrow": "Acerca del PICTOS Index",
+    "eyebrow": "Acerca del Índice PICTOS",
     "title": "Un instrumento abierto de evaluación pictográfica",
     "whatTitle": "Qué es",
     "whatBody": "Un instrumento para evaluar pictogramas y librerías de CAA: una interpretación libre, una rúbrica de seis dimensiones y una valoración del conjunto. Ante la producción creciente de pictogramas con modelos generativos, deja el juicio sobre su calidad a quienes los usan, acompañan o diseñan.",
@@ -69,7 +69,7 @@
     "custodyBefore": "Está bajo la custodia de",
     "custodyAfter": ", iniciativa de Valparaíso que desarrolla y resguarda herramientas abiertas para la comunicación humana. El código está bajo licencia Apache 2.0 y la rúbrica bajo CC BY 4.0: se pueden estudiar, usar, replicar y modificar.",
     "reposTitle": "Repositorios relacionados",
-    "netBody": "Genera pictogramas para la CAA a partir de una frase y de su situación de uso. Antes de dibujar, razona sobre lo que la frase quiere decir; luego compone la imagen y la entrega como un SVG accesible. PICTOS Index evalúa lo que PICTOS.net produce.",
+    "netBody": "Genera pictogramas para la CAA a partir de una frase y de su situación de uso. Antes de dibujar, razona sobre lo que la frase quiere decir; luego compone la imagen y la entrega como un SVG accesible. El Índice PICTOS evalúa lo que PICTOS.net produce.",
     "netCode": "Código en GitHub",
     "schemasTitle": "Los esquemas del proceso generativo",
     "schemasIntro": "El proceso de PICTOS.net avanza en tres fases, y cada una se fija en un esquema formal: un contrato que la fase siguiente puede verificar.",
@@ -187,21 +187,23 @@
     "pdfError": "No se pudo generar el informe PDF. Inténtalo nuevamente."
   },
   "pdf": {
-    "documentTitle": "Informe PICTOS Index · {library}",
+    "documentTitle": "Informe del Índice PICTOS · {library}",
     "documentSubject": "Evaluación experimental de calidad pictográfica",
     "eyebrow": "Informe de evaluación",
-    "title": "PICTOS Index",
-    "overallScore": "PICTOS Index promedio",
+    "title": "Índice PICTOS",
+    "reportFile": "informe-indice-pictos",
+    "dataFile": "evaluacion-indice-pictos",
+    "overallScore": "Índice PICTOS promedio",
     "completedItems": "{completed} de {total} pictogramas evaluados",
     "exportedAt": "Generado: {date}",
     "locale": "Idioma de la evaluación: {locale}",
     "prototypeNote": "Este índice es un prototipo en construcción. Sus resultados son experimentales y no sustituyen estudios de comprensión ni validación con personas usuarias.",
-    "separateNote": "Coherencia y gramática describen la librería y permanecen separadas del promedio PICTOS Index.",
+    "separateNote": "Coherencia y gramática describen la librería y permanecen separadas del promedio del Índice PICTOS.",
     "itemCounter": "Pictograma {current} de {total}",
     "interpretation": "Interpretación registrada",
     "interpretationSkipped": "Omitida",
     "category": "Categoría",
-    "footer": "PICTOS Index · Prototipo experimental"
+    "footer": "Índice PICTOS · Prototipo experimental"
   },
   "rubric": {
     "dimensions": {
@@ -407,5 +409,9 @@
       "rejected": "El catálogo no aceptó la evaluación. Es posible que la librería haya cambiado o se haya retirado. Tus respuestas siguen en este navegador.",
       "withdraw": "No pudimos retirar tu evaluación. Sigue publicada: inténtalo de nuevo."
     }
+  },
+  "brand": {
+    "before": "ÍNDICE",
+    "after": ""
   }
 }

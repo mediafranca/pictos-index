@@ -1,4 +1,4 @@
-PICTOS Index
+Índice PICTOS
 Instrumento abierto para evaluar la calidad comunicativa de librerías de
 pictogramas para la Comunicación Aumentativa y Alternativa (CAA).
 

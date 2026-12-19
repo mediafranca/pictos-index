@@ -172,7 +172,18 @@ Also report the alpha **on the rule**. Two judges can disagree between 3 and 4 w
 
 ## Outside the protocol
 
-Without a participant number (`?p=`) or form (`?forma=`), the app offers the **individual evaluation**: one person interprets each pictogram, then rates it on the six dimensions of the [rubric](rubric.md), and can download a PDF report. That route does not separate transparency from usefulness as the panel does.
+Without a participant number (`?p=`) or form (`?forma=`), the app offers the **individual evaluation**: one person first rates the set, without phrases, and then **chooses in a grid which pictograms to evaluate**. They interpret each one, rate it on the six dimensions of the [rubric](rubric.md) and can download a PDF report. If the library comes from [Pictos Libraries](https://libraries.pictos.net), they can also agree to have their evaluation published there; in that case there is a server that stores it.
+
+Its results are not equivalent to those of the panel:
+
+- **Each person chooses the pictograms:** they are not a random sample. The average describes the ones evaluated, not the whole library.
+- **Each pictogram may have ratings from different people,** so comparing them calls for caution.
+- **The person has already seen the set before interpreting,** and that contrast helps guessing. Those interpretations do not measure transparency as the panel does.
+- **It does not separate transparency from usefulness:** the same person interprets the pictogram and then judges it with its phrase.
+
+In the panel **nothing is chosen**: each person answers every pictogram of their form, because the two halves getting the same answers depends on it. If it turns out too long, prepare a shorter library, the same for everyone.
+
+The steps still needed to validate the instrument are in the [roadmap](roadmap.md).
 
 ## Details for whoever analyses the data
 

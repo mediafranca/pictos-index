@@ -1529,7 +1529,7 @@ function exportEvaluationJson() {
     ? "complete"
     : "partial";
   const participant = PARTICIPANT ? `-p${PARTICIPANT}` : "";
-  const outName = `${baseName}-pictos-index-eval${participant}-${completion}-${new Date().toISOString().slice(0, 10)}.json`;
+  const outName = `${baseName}-${t("pdf.dataFile")}${participant}-${completion}-${new Date().toISOString().slice(0, 10)}.json`;
   downloadJson(payload, outName);
   offerShare(payload, outName);
   return outName;
@@ -1627,8 +1627,8 @@ async function exportEvaluationPdf() {
     pdf.setProperties({
       title: t("pdf.documentTitle", { library: state.library.name || t("library.untitled") }),
       subject: t("pdf.documentSubject"),
-      author: "PICTOS Index",
-      creator: "PICTOS Index",
+      author: t("pdf.title"),
+      creator: t("pdf.title"),
     });
 
     drawPdfCover(pdf, payload);
@@ -1644,7 +1644,7 @@ async function exportEvaluationPdf() {
     }
 
     const baseName = sanitizeFilename((state.library.fileName || "library").replace(/\.json$/i, ""));
-    pdf.save(`${baseName}-pictos-index-report-${new Date().toISOString().slice(0, 10)}.pdf`);
+    pdf.save(`${baseName}-${t("pdf.reportFile")}-${new Date().toISOString().slice(0, 10)}.pdf`);
   } catch (error) {
     console.error("No se pudo generar el informe PDF.", error);
     alert(t("alerts.pdfError"));
@@ -1747,7 +1747,7 @@ async function drawPdfItemPage(pdf, item, index, payload) {
   pdf.roundedRect(244, 14, 37, 18, 4, 4, "F");
   pdf.setTextColor(...PDF_ACCENT);
   pdf.setFontSize(8);
-  pdf.text("PICTOS Index", 262.5, 21, { align: "center" });
+  pdf.text(t("pdf.title"), 262.5, 21, { align: "center" });
   pdf.setFontSize(14);
   pdf.text(formatPdfScore(average), 262.5, 28, { align: "center" });
 

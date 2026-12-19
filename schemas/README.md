@@ -1,6 +1,6 @@
-# Schemas PICTOS Index
+# Schemas del Índice PICTOS
 
-Este directorio contiene definiciones JSON Schema para validar estructuras de datos en el framework PICTOS Index.
+Este directorio contiene definiciones JSON Schema para validar estructuras de datos en el marco del Índice PICTOS.
 
 ## Schema Disponible
 
@@ -8,7 +8,7 @@ Este directorio contiene definiciones JSON Schema para validar estructuras de da
 
 **Archivo:** [rubric-descriptions.schema.json](rubric-descriptions.schema.json)
 
-Define la estructura para las descripciones de la rúbrica PICTOS Index, incluyendo:
+Define la estructura para las descripciones de la rúbrica del Índice PICTOS, incluyendo:
 
 * Escala general (niveles 1-5)
 * 6 dimensiones de evaluación (Claridad, Reconocibilidad, Transparencia Semántica, Adecuación Pragmática, Adecuación Cultural, Accesibilidad Cognitiva)
@@ -43,7 +43,7 @@ npm install -g ajv-cli
 ajv validate -s schemas/rubric-descriptions.schema.json -d data/rubric-scale-descriptions.json
 ```
 
-## Dimensiones de Evaluación PICTOS Index
+## Dimensiones de Evaluación del Índice PICTOS
 
 | Dimensión | Descripción |
 |-----------|-------------|

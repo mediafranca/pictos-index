@@ -2,7 +2,7 @@
 
 # Desarrollo
 
-Notas para quien mantiene o modifica PICTOS Index. Para usar el instrumento, ver el [README](../README.md) y la [guía del protocolo](protocolo.md).
+Notas para quien mantiene o modifica el Índice PICTOS. Para usar el instrumento, ver el [README](../README.md) y la [guía del protocolo](protocolo.md).
 
 ## Ejecutar en local
 
@@ -44,7 +44,7 @@ La interfaz está en español latinoamericano (`es-419`) e inglés británico (`
 
 ## Versiones
 
-PICTOS Index usa [SemVer](https://semver.org/lang/es/) desde la 4.0.0. La versión se declara en `index.html` (`<meta name="pictos-index-version">`) y en `package.json`, y una prueba exige que coincidan. La aplicación la muestra en el encabezado y la guarda en cada evaluación exportada (`instrumentVersion`).
+El Índice PICTOS usa [SemVer](https://semver.org/lang/es/) desde la 4.0.0. La versión se declara en `index.html` (`<meta name="pictos-index-version">`) y en `package.json`, y una prueba exige que coincidan. La aplicación la muestra en el encabezado y la guarda en cada evaluación exportada (`instrumentVersion`).
 
 - **Mayor:** cambios en lo que se mide o en el formato de los datos.
 - **Menor:** funciones nuevas que no rompen lo anterior.

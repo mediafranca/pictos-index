@@ -1,5 +1,5 @@
 > [!NOTE]
-> **Documento histórico.** Describe la cadena completa en tiempos de VCSCI, la formulación anterior a PICTOS Index 4 (interfaz hexagonal, puntaje compuesto). Para el instrumento actual, ver el [README](../README.md) y la [guía del protocolo](protocolo.md).
+> **Documento histórico.** Describe la cadena completa en tiempos de VCSCI, la formulación anterior al Índice PICTOS 4 (interfaz hexagonal, puntaje compuesto). Para el instrumento actual, ver el [README](../README.md) y la [guía del protocolo](protocolo.md).
 
 # Canonical Example: Complete Flow from Utterance to Evaluated Pictogram
 
@@ -32,7 +32,7 @@ Este ejemplo integra componentes de tres repositorios modulares del ecosistema *
   * Accesibilidad (ARIA, roles semánticos)
   * Chain of thought completo
 
-* **PICTOS Index** (este repositorio) - Define la evaluación de calidad (Step 4)
+* **Índice PICTOS** (este repositorio) - Define la evaluación de calidad (Step 4)
   * 6 dimensiones de evaluación
   * Rúbrica centralizada
   * Puntajes y decisiones

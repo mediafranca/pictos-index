@@ -99,6 +99,7 @@ a:hover { color: var(--ink-strong); }
 .brand-mark { width: 2.5rem; height: 2.5rem; color: var(--violet); filter: drop-shadow(0 8px 20px rgb(157 107 255 / .3)); }
 .brand > span { display: flex; align-items: baseline; gap: .45rem; }
 .brand strong, .brand small { font-size: .95rem; font-weight: 700; }
+.brand small:empty { display: none; }
 .brand strong { letter-spacing: -.03em; }
 .brand small { color: var(--violet-bright); letter-spacing: .1em; }
 .text-link {

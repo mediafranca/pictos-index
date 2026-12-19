@@ -191,6 +191,8 @@
     "documentSubject": "Experimental pictographic quality evaluation",
     "eyebrow": "Evaluation report",
     "title": "PICTOS Index",
+    "reportFile": "pictos-index-report",
+    "dataFile": "pictos-index-eval",
     "overallScore": "Average PICTOS Index",
     "completedItems": "{completed} of {total} pictograms evaluated",
     "exportedAt": "Generated: {date}",
@@ -407,5 +409,9 @@
       "rejected": "The catalogue did not accept the evaluation. The library may have changed or been withdrawn. Your answers are still in this browser.",
       "withdraw": "We could not withdraw your evaluation. It is still published: try again."
     }
+  },
+  "brand": {
+    "before": "",
+    "after": "INDEX"
   }
 }

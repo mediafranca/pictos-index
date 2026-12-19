@@ -5,7 +5,7 @@
 Esta guía explica cómo evaluar una librería de pictogramas con un grupo de personas, cada una desde su teléfono o computador, y cómo convertir sus respuestas en resultados. Está pensada para quien coordina un panel; no hace falta saber programar.
 
 > [!NOTE]
-> Estado: experimental (`protocolo-experimental-0.3`), desde PICTOS Index 4.2. No hay servidor ni base de datos: cada persona responde en su navegador, descarga un archivo con sus respuestas y te lo envía.
+> Estado: experimental (`protocolo-experimental-0.3`), desde el Índice PICTOS 4.2. No hay servidor ni base de datos: cada persona responde en su navegador, descarga un archivo con sus respuestas y te lo envía.
 
 ## En breve
 
@@ -119,7 +119,7 @@ Cada juez abre su planilla en Excel o Google Sheets y, **sin ver lo que hacen lo
 | 5 | Significado opuesto | La respuesta apunta al significado contrario |
 | 6 | Sin respuesta | No responde o dice que no sabe |
 
-Es el esquema de seis valores de Ramírez (2018, p. 80, fig. 9), que él adaptó de los procedimientos de prueba de comprensión descritos por Brugger (1999), Olgyay, Frascara (2011) y Boersema y Adams (2017). Su figura lo rotula «Brugger–Frascara»; PICTOS Index conserva ese rótulo solo como nombre interno, no como una escala publicada o validada en conjunto por Brugger y Frascara. Redacción sugerida para publicaciones: «Se aplicó el esquema de codificación de seis valores de Ramírez (2018, p. 80), referido internamente como "Brugger–Frascara"».
+Es el esquema de seis valores de Ramírez (2018, p. 80, fig. 9), que él adaptó de los procedimientos de prueba de comprensión descritos por Brugger (1999), Olgyay, Frascara (2011) y Boersema y Adams (2017). Su figura lo rotula «Brugger–Frascara»; el Índice PICTOS conserva ese rótulo solo como nombre interno, no como una escala publicada o validada en conjunto por Brugger y Frascara. Redacción sugerida para publicaciones: «Se aplicó el esquema de codificación de seis valores de Ramírez (2018, p. 80), referido internamente como "Brugger–Frascara"».
 
 Luego guarda la planilla como CSV, con el mismo nombre, y la devuelve. La pantalla de coordinación incluye estas instrucciones listas para reenviar.
 
@@ -172,7 +172,18 @@ Informa además el alfa **sobre la regla**. Dos jueces pueden discrepar entre 3 
 
 ## Fuera del protocolo
 
-Sin número de participante (`?p=`) ni forma (`?forma=`), la aplicación ofrece la **evaluación individual**: una sola persona interpreta cada pictograma y luego lo califica en las seis dimensiones de la [rúbrica](rubric.md), y puede descargar un informe PDF. Ese recorrido no separa transparencia de utilidad como lo hace el panel.
+Sin número de participante (`?p=`) ni forma (`?forma=`), la aplicación ofrece la **evaluación individual**: una sola persona valora primero el conjunto, sin frases, y luego **elige en una cuadrícula qué pictogramas evaluar**. Interpreta cada uno, lo califica en las seis dimensiones de la [rúbrica](rubric.md) y puede descargar un informe PDF. Si la librería viene de [Librerías Pictos](https://librerias.pictos.net), puede además aceptar que su evaluación se publique allí; en ese caso sí hay un servidor que la guarda.
+
+Sus resultados no equivalen a los del panel:
+
+- **Los pictogramas los elige cada persona:** no son una muestra al azar. El promedio describe los evaluados, no la librería completa.
+- **Cada pictograma puede tener notas de personas distintas,** así que compararlos exige cautela.
+- **La persona ya vio el conjunto antes de interpretar,** y ese contraste ayuda a adivinar. Esas interpretaciones no miden la transparencia como el panel.
+- **No separa transparencia de utilidad:** la misma persona interpreta el pictograma y luego lo juzga con su frase.
+
+En el panel **no se elige**: cada persona responde todos los pictogramas de su forma, porque de eso depende que las dos mitades reciban las mismas respuestas. Si resulta largo, prepara una librería más corta, igual para todas las personas.
+
+Los pasos que faltan para validar el instrumento están en la [hoja de ruta](hoja-de-ruta.md).
 
 ## Detalles para quien analiza los datos
 
@@ -187,7 +198,7 @@ Sin número de participante (`?p=`) ni forma (`?forma=`), la aplicación ofrece 
 | Aspecto | Qué hace el protocolo | Fundamento |
 |---|---|---|
 | Transparencia («¿Qué significa?») | Interpretación libre, sin la frase | Definición de transparencia frente a translucidez: Fuller y Lloyd (1991). Prueba de comprensión con respuesta abierta: ISO 9186-1. Normas de transparencia de 1.525 pictogramas ARASAAC, el punto de comparación natural: Díez et al. (2024) |
-| Uso con la frase («¿Sirve aquí?») | Juicio de uso en una situación, con la frase a la vista | Lo que se pregunta con el significado ya conocido es translucidez (Fuller y Lloyd, 1991). La competencia comunicativa depende de la persona, el interlocutor, la tarea y el contexto (Light, 1989; Light y McNaughton, 2014). La pregunta «¿Sirve aquí?» es formulación propia de PICTOS Index, no una escala publicada |
+| Uso con la frase («¿Sirve aquí?») | Juicio de uso en una situación, con la frase a la vista | Lo que se pregunta con el significado ya conocido es translucidez (Fuller y Lloyd, 1991). La competencia comunicativa depende de la persona, el interlocutor, la tarea y el contexto (Light, 1989; Light y McNaughton, 2014). La pregunta «¿Sirve aquí?» es formulación propia del Índice PICTOS, no una escala publicada |
 | Formas A y B | Cada pictograma, a ciegas para una mitad del panel y con frase para la otra | Diseño propio, motivado por la distinción entre transparencia y translucidez: quien ya conoce el significado no puede dar un juicio a ciegas |
 | Codificación de las interpretaciones | Seis códigos, de «correcto» a «sin respuesta» | Ramírez (2018), que adapta procedimientos de prueba de comprensión de símbolos gráficos |
 | Acuerdo entre jueces y entre personas | Alfa de Krippendorff nominal (códigos) y ordinal («¿Sirve aquí?»); primera ronda fija | Krippendorff (2004, 2011) |

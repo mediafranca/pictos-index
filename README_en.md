@@ -74,7 +74,7 @@ The instrument under study is the **panel**:
 - **Situated usefulness:** whether the pictogram works for saying its phrase in the declared context of use.
 - **Two properties of the set:** formal coherence and visual grammar. They are reported separately and never averaged with the pictograms.
 
-The individual evaluation adds **six dimensions per pictogram**, from 1 to 5: clarity, recognisability, semantic transparency, pragmatic fit, cultural adequacy and cognitive accessibility (see the [rubric](docs/rubric.md)). It comes from version 3 and is useful for reviewing a library, but it cannot be validated as it stands: it is rated after the phrase is known, by a single person.
+The individual evaluation adds **six dimensions per pictogram**, from 1 to 5: clarity, recognisability, semantic transparency, pragmatic fit, cultural adequacy and cognitive accessibility (see the [rubric](docs/rubric.md)). It comes from version 3 and is useful for reviewing a library, but it cannot be validated as it stands: it is rated after the phrase is known, by a single person and on the pictograms they choose. The [roadmap](docs/roadmap.md) orders the steps towards validation.
 
 The [protocol guide](docs/protocol.md#what-each-aspect-rests-on) says what literature each aspect rests on; [foundations](docs/foundations.md) details the constructs and what the instrument cannot yet claim.
 
@@ -95,6 +95,7 @@ Their phrases are in Spanish. They are test material, not libraries for use with
 | [Protocol guide](docs/protocol.md) · [Castellano](docs/protocolo.md) | How to evaluate with a panel, step by step |
 | [Rubric](docs/rubric.md) | The six dimensions and their levels |
 | [Foundations](docs/foundations.md) | Literature behind each dimension and current limits |
+| [Roadmap](docs/roadmap.md) · [Castellano](docs/hoja-de-ruta.md) | The steps towards formal validation of the instrument |
 | [Development](docs/development.md) · [Castellano](docs/desarrollo.md) | Running locally, formats, languages, versions and publishing |
 
 ## About

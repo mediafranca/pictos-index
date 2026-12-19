@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="web/assets/pictos-index-favicon.svg" width="100" height="100" alt="Símbolo de PICTOS Index" />
+  <img src="web/assets/pictos-index-favicon.svg" width="100" height="100" alt="Símbolo del Índice PICTOS" />
 </p>
 
-<h1 align="center">PICTOS Index</h1>
+<h1 align="center">Índice PICTOS</h1>
 
 <p align="center"><em>Español · <a href="README_en.md">English</a></em></p>
 
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://mediafranca.net/pictos-index/"><strong>Abrir PICTOS Index</strong></a> ·
+  <a href="https://mediafranca.net/pictos-index/"><strong>Abrir el Índice PICTOS</strong></a> ·
   <a href="https://mediafranca.net/pictos-index/?coordinar"><strong>Coordinar un panel</strong></a> ·
   <a href="docs/protocolo.md"><strong>Guía del protocolo</strong></a>
 </p>
@@ -21,7 +21,7 @@
 
 ## Qué es
 
-Los modelos generativos producen pictogramas en abundancia, y alguien tiene que decir si comunican. PICTOS Index devuelve ese juicio a las personas que los usan, acompañan su uso o los diseñan. Evalúa cada pictograma por sí mismo y también como parte de su librería, y separa dos preguntas que suelen confundirse: si un pictograma **se entiende** sin conocer su frase, y si **sirve** para decirla en una situación concreta.
+Los modelos generativos producen pictogramas en abundancia, y alguien tiene que decir si comunican. El Índice PICTOS devuelve ese juicio a las personas que los usan, acompañan su uso o los diseñan. Evalúa cada pictograma por sí mismo y también como parte de su librería, y separa dos preguntas que suelen confundirse: si un pictograma **se entiende** sin conocer su frase, y si **sirve** para decirla en una situación concreta.
 
 Todo ocurre en el navegador y no hay cuentas. Las respuestas solo salen del dispositivo como un archivo que la persona decide entregar o, si evalúa por su cuenta una librería de [Librerías Pictos](https://librerias.pictos.net), cuando acepta publicar su evaluación junto a ella.
 
@@ -37,7 +37,7 @@ Todo ocurre en el navegador y no hay cuentas. Las respuestas solo salen del disp
 
 ## Evaluar en panel
 
-El panel es la forma de usar PICTOS Index para investigar. Cada persona responde desde su teléfono, escaneando un código QR, y la librería se divide en dos mitades:
+El panel es la forma de usar el Índice PICTOS para investigar. Cada persona responde desde su teléfono, escaneando un código QR, y la librería se divide en dos mitades:
 
 | Forma | Primera parte: sin la frase | Segunda parte: con la frase |
 |---|---|---|
@@ -74,7 +74,7 @@ El instrumento en estudio es el **panel**:
 - **Utilidad situada:** si el pictograma sirve para decir su frase en el contexto de uso declarado.
 - **Dos propiedades del conjunto:** coherencia formal y gramática visual. Se informan aparte y nunca se promedian con los pictogramas.
 
-La evaluación individual añade **seis dimensiones por pictograma**, de 1 a 5: claridad, reconocibilidad, transparencia semántica, adecuación pragmática, adecuación cultural y accesibilidad cognitiva (ver la [rúbrica](docs/rubric.md)). Viene de la versión 3 y sirve para revisar una librería, pero no es validable tal como está: se califica después de conocer la frase y con una sola persona.
+La evaluación individual añade **seis dimensiones por pictograma**, de 1 a 5: claridad, reconocibilidad, transparencia semántica, adecuación pragmática, adecuación cultural y accesibilidad cognitiva (ver la [rúbrica](docs/rubric.md)). Viene de la versión 3 y sirve para revisar una librería, pero no es validable tal como está: se califica después de conocer la frase, con una sola persona y sobre los pictogramas que ella elige. La [hoja de ruta](docs/hoja-de-ruta.md) ordena los pasos hacia la validación.
 
 La [guía del protocolo](docs/protocolo.md#en-qué-se-apoya-cada-aspecto) dice en qué literatura se apoya cada aspecto; [fundamentos](docs/foundations.md) detalla los constructos y lo que el instrumento todavía no puede afirmar.
 
@@ -95,11 +95,12 @@ Son material de prueba, no librerías para usar con personas.
 | [Guía del protocolo](docs/protocolo.md) · [English](docs/protocol.md) | Cómo evaluar en panel, paso a paso |
 | [Rúbrica](docs/rubric.md) | Las seis dimensiones y sus niveles (en inglés) |
 | [Fundamentos](docs/foundations.md) | Literatura de cada dimensión y límites actuales (en inglés) |
+| [Hoja de ruta](docs/hoja-de-ruta.md) · [English](docs/roadmap.md) | Los pasos hacia la validación formal del instrumento |
 | [Desarrollo](docs/desarrollo.md) · [English](docs/development.md) | Ejecutar en local, formatos, idiomas, versiones y publicación |
 
 ## Acerca de
 
-PICTOS Index es un proyecto de [Herbert Spencer](https://herbertspencer.net/cc) en [MediaFranca](https://mediafranca.net), sobre diseño para la CAA. Es el complemento evaluativo de [PICTOS.net](https://pictos.net), que genera pictogramas a partir de una frase y su situación de uso, y reemplaza a VCSCI, su primera formulación.
+El Índice PICTOS es un proyecto de [Herbert Spencer](https://herbertspencer.net/cc) en [MediaFranca](https://mediafranca.net), sobre diseño para la CAA. Es el complemento evaluativo de [PICTOS.net](https://pictos.net), que genera pictogramas a partir de una frase y su situación de uso, y reemplaza a VCSCI, su primera formulación.
 
 El proceso de PICTOS.net avanza en tres fases, y cada una se fija en un esquema formal: [pictos-nlu-schema](https://github.com/mediafranca/pictos-nlu-schema) para la comprensión de la intención comunicativa, [pictos-composition-schema](https://github.com/mediafranca/pictos-composition-schema) para la correspondencia entre palabra e imagen, y [pictos-svg-schema](https://github.com/mediafranca/pictos-svg-schema) para el SVG accesible que contiene toda su estirpe generativa.
 
@@ -108,7 +109,7 @@ Está bajo la custodia de [MediaFranca](https://mediafranca.net), iniciativa de 
 ## Citar
 
 ```
-Spencer, H. (2026). PICTOS Index: evaluación de calidad pictográfica para la CAA (versión 4).
+Spencer, H. (2026). Índice PICTOS: evaluación de calidad pictográfica para la CAA (versión 4).
 https://github.com/mediafranca/pictos-index
 ```
 
@@ -122,7 +123,7 @@ La evaluación individual y la coordinación de un panel usan el mismo selector:
   <img src="https://raw.githubusercontent.com/mediafranca/mediafranca.github.io/refs/heads/main/assets/logo/mf.svg" width="72" alt="MediaFranca">
   <p>
     <a href="https://github.com/hspencer/pictos-net">PICTOS</a> ·
-    <a href="https://github.com/mediafranca/pictos-index">PICTOS Index</a> ·
+    <a href="https://github.com/mediafranca/pictos-index">Índice PICTOS</a> ·
     <a href="https://github.com/mediafranca/pictos-nlu-schema">NLU Schema</a> ·
     <a href="https://github.com/mediafranca/pictos-composition-schema">Composition Schema</a> ·
     <a href="https://github.com/mediafranca/pictos-svg-schema">SVG Schema</a> ·

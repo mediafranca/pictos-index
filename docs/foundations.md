@@ -4,7 +4,7 @@ This document states what each dimension of the PICTOS Index draws on, what the 
 
 ## Status
 
-PICTOS Index is a prototype with two modes. In the **individual evaluation**, one evaluator interprets each pictogram and rates it on six ordinal dimensions (1–5). In the **panel protocol** ([protocol.md](protocol.md)), several evaluators split the library into a blind half and a sighted half, and judges code the blind interpretations. In both, the library is rated separately on formal coherence and visual grammar; in the panel, at the end, so the blind pass is answered without the set in view. The panel is the instrument under study; the six ratings of the individual evaluation come from version 3 and are kept as a review tool. The literature behind each aspect of the panel is summarised in [protocol.md](protocol.md#what-each-aspect-rests-on). None of this has been validated yet: the panel collects the data a reliability study needs (inter-rater agreement for the coding and for «¿Sirve aquí?»), but there are no studies of dimensional structure, norms or criterion validity.
+PICTOS Index is a prototype with two modes. In the **individual evaluation**, one evaluator rates the set, chooses which pictograms to evaluate, interprets each one and rates it on six ordinal dimensions (1–5). In the **panel protocol** ([protocol.md](protocol.md)), several evaluators split the library into a blind half and a sighted half, and judges code the blind interpretations. In both, the library is rated separately on formal coherence and visual grammar; in the panel, at the end, so the blind pass is answered without the set in view. The panel is the instrument under study; the six ratings of the individual evaluation come from version 3 and are kept as a review tool. The literature behind each aspect of the panel is summarised in [protocol.md](protocol.md#what-each-aspect-rests-on). None of this has been validated yet: the panel collects the data a reliability study needs (inter-rater agreement for the coding and for «¿Sirve aquí?»), but there are no studies of dimensional structure, norms or criterion validity.
 
 The literature below grounds the *constructs*. It does not validate the *instrument*.
 
@@ -35,13 +35,14 @@ In the AAC iconicity literature, *transparency* is the ability to guess a symbol
 ## What the current design cannot support
 
 - **The average.** The per-pictogram average treats ordinal ratings as interval data, weights the six dimensions equally without justification and lets a serious failure in one dimension be offset by others. It is provisional.
-- **Precision.** The individual evaluation, with one evaluator, no randomisation, no timing and no repeated items, gives no estimate of error. The panel protocol randomises order per person, records the time of each answer and the size the pictogram was shown at, measures agreement between judges (also on the comprehension rule) and gives each comprehension rate a Wilson interval, but has no repeated items yet.
+- **Precision.** The individual evaluation, with one evaluator, no randomisation and no repeated items, gives no estimate of error. It records the time of each answer, but does not analyse it. The panel protocol randomises order per person, records the time of each answer and the size the pictogram was shown at, measures agreement between judges (also on the comprehension rule) and gives each comprehension rate a Wilson interval, but has no repeated items yet.
+- **Individual evaluations of chosen pictograms.** Each evaluator picks which pictograms to rate, so they are not a random sample: an average over them describes those pictograms, not the library, and two pictograms may have been rated by different people. The evaluator has also seen the whole set before interpreting, which helps guessing, so these blind interpretations are not comparable with the panel's. Evaluations published in the community catalogue inherit these limits: they can weight a corpus, but they are not evidence of comprehension and should never be pooled with panel data.
 - **Suitability thresholds.** No score level means "suitable for AAC". Earlier scale labels that said so have been withdrawn.
 - **Comprehension thresholds.** Public-information symbol standards use comprehension criteria for adoption; the exact criterion, edition and method must be checked against the standard before any threshold is adopted here.
 
 ## Validation still to be done
 
-Content validity with users, families and professionals; dimensional structure with multiple judges on common items; inter-rater reliability beyond the panel's coding (the protocol already reports Krippendorff's alpha for it; see Krippendorff, 2004); and criterion validity against measured comprehension.
+Content validity with users, families and professionals; dimensional structure with multiple judges on common items; inter-rater reliability beyond the panel's coding (the protocol already reports Krippendorff's alpha for it; see Krippendorff, 2004); and criterion validity against measured comprehension. The [roadmap](roadmap.md) sets out the steps, in order.
 
 ## References
 
