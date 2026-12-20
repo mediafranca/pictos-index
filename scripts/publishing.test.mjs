@@ -31,6 +31,6 @@ test("a contribution carries finished answers only, without anything that identi
     setScores: { coherence: 4, grammar: 3 },
     records: [{ index: 1, itemId: "row-2", guess: " pan ", guessSkipped: false, scores: { clarity: 4 }, timing: { guess: { ms: 1400 }, clarity: { ms: 2100 } } }],
   });
-  assert.deepEqual(contribution.pictograms, [{ key: "b", guess: "pan", seconds: 4, scores: { clarity: 4 } }]);
+  assert.deepEqual(contribution.pictograms, [{ key: "b", guess: "pan", seconds: 4, timing: { guess: 1400, clarity: 2100 }, scores: { clarity: 4 } }]);
   assert.deepEqual(contribution.set, { key: "s", coherence: 4, grammar: 3 });
 });

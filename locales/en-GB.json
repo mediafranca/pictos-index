@@ -203,7 +203,8 @@
     "interpretation": "Recorded interpretation",
     "interpretationSkipped": "Skipped",
     "category": "Category",
-    "footer": "PICTOS Index · Experimental prototype"
+    "footer": "PICTOS Index · Experimental prototype",
+    "restoredAt": "Evaluated: {evaluated} · Report recovered: {date} · Code {code}"
   },
   "rubric": {
     "dimensions": {
@@ -318,7 +319,8 @@
     "next": "Next →",
     "panel": "Coordinate a panel",
     "about": "About",
-    "protocolHref": "https://github.com/mediafranca/pictos-index/blob/main/docs/protocol.md"
+    "protocolHref": "https://github.com/mediafranca/pictos-index/blob/main/docs/protocol.md",
+    "report": "Recover a report"
   },
   "set": {
     "title": "Look at the set",
@@ -413,5 +415,19 @@
   "brand": {
     "before": "",
     "after": "INDEX"
+  },
+  "report": {
+    "eyebrow": "Backed-up evaluation",
+    "title": "Recover a report",
+    "lead": "Open the backup of an evaluation published in Pictos Libraries to generate its PDF report and its complete data again.",
+    "file": "Evaluation backup (JSON)",
+    "privacy": "The file is read in this browser: it is neither sent nor stored.",
+    "invalid": "This file is not an evaluation backup, or it is damaged. Download it again from the administration of Pictos Libraries.",
+    "person": "Who evaluated",
+    "date": "Date of the evaluation",
+    "code": "Code",
+    "pictograms": "Pictograms evaluated",
+    "count": "{completed} of {total}",
+    "missing": "Evaluated pictograms whose image is no longer in the catalogue: {count}. They do not appear in the report."
   }
 }

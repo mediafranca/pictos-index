@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0613" />
     <!-- The instrument version (SemVer): shown in the header and stamped on every export. Keep in step with package.json. -->
-    <meta name="pictos-index-version" content="4.4.1" />
+    <meta name="pictos-index-version" content="4.5.0" />
     <meta
       name="description" data-i18n-content="meta.description"
       content="El Índice PICTOS es un instrumento para evaluar la calidad comunicativa de librerías pictográficas."
@@ -69,6 +69,7 @@
               <button id="startEvaluationBtn" class="primary-btn large-btn" type="button" data-i18n="home.start">Iniciar una evaluación</button>
               <a class="text-link" href="#howItWorks" data-i18n="home.howLink">Ver el procedimiento</a>
               <a class="text-link" href="./?coordinar" data-i18n="nav.panel">Coordinar un panel</a>
+              <a class="text-link" href="./?informe" data-i18n="nav.report">Recuperar un informe</a>
               <a class="text-link" href="https://github.com/mediafranca/pictos-index/blob/main/docs/protocolo.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.protocol" data-i18n-href="nav.protocolHref">Guía del protocolo</a>
               <a class="text-link" href="#about" data-i18n="nav.about">Acerca de</a>
             </div>
@@ -281,6 +282,23 @@
             </div>
           </li>
         </ol>
+      </section>
+
+      <section id="reportScreen" class="app-shell coordination hidden" aria-labelledby="reportTitle">
+        <p class="eyebrow" data-i18n="report.eyebrow">Evaluación respaldada</p>
+        <h1 id="reportTitle" tabindex="-1" data-i18n="report.title">Recuperar un informe</h1>
+        <p class="hero-lead" data-i18n="report.lead">Abre el respaldo de una evaluación publicada en Librerías Pictos para volver a generar su informe PDF y sus datos completos.</p>
+        <label class="report-file"><span data-i18n="report.file">Respaldo de la evaluación (JSON)</span>
+          <input id="reportInput" type="file" accept=".json,application/json" />
+        </label>
+        <p class="muted small" data-i18n="report.privacy">El archivo se lee en este navegador: no se envía ni se guarda.</p>
+        <p id="reportStatus" role="status"></p>
+        <section id="reportResult" class="publish-box hidden" tabindex="-1" aria-labelledby="reportName">
+          <h2 id="reportName"></h2>
+          <dl id="reportFacts" class="report-facts"></dl>
+          <p id="reportMissing" class="muted small"></p>
+          <div id="reportActions" class="final-downloads"></div>
+        </section>
       </section>
 
       <section id="evaluatorShell" class="app-shell hidden" aria-label="Instrumento de evaluación" data-i18n-aria-label="a11y.instrument">

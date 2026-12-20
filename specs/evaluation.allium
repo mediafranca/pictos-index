@@ -692,6 +692,28 @@ surface ResultsStep {
         -- a local file, an example or another address, publishing is not shown.
 }
 
+surface RecoverReport {
+    facing evaluator: Evaluator
+
+    provides:
+        EvaluationBackupOpened(evaluator, backup)
+
+    @guarantee SameReport
+        -- The backup of a published evaluation, as a file or handed over by the
+        -- administration of the catalogue, gives the same PDF and data as at
+        -- the end of the evaluation, with its original date and version, and
+        -- saying that it was recovered. Pictograms whose image is no longer
+        -- available are counted and left out.
+
+    @guarantee LeavesNoTrace
+        -- The backup is read in the browser. It is not sent or stored, and it
+        -- never touches the evaluations in progress on the device.
+
+    @guidance
+        -- "Recuperar un informe", on the home page (?informe). Only the
+        -- administration of the catalogue can obtain backups.
+}
+
 surface PublishEvaluationOffer {
     context assessment: Assessment where library_complete and library.published_in_catalogue
 

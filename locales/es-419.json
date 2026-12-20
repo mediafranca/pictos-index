@@ -203,7 +203,8 @@
     "interpretation": "Interpretación registrada",
     "interpretationSkipped": "Omitida",
     "category": "Categoría",
-    "footer": "Índice PICTOS · Prototipo experimental"
+    "footer": "Índice PICTOS · Prototipo experimental",
+    "restoredAt": "Evaluado: {evaluated} · Informe recuperado: {date} · Código {code}"
   },
   "rubric": {
     "dimensions": {
@@ -318,7 +319,8 @@
     "next": "Siguiente →",
     "panel": "Coordinar un panel",
     "about": "Acerca de",
-    "protocolHref": "https://github.com/mediafranca/pictos-index/blob/main/docs/protocolo.md"
+    "protocolHref": "https://github.com/mediafranca/pictos-index/blob/main/docs/protocolo.md",
+    "report": "Recuperar un informe"
   },
   "set": {
     "title": "Mira el conjunto",
@@ -413,5 +415,19 @@
   "brand": {
     "before": "ÍNDICE",
     "after": ""
+  },
+  "report": {
+    "eyebrow": "Evaluación respaldada",
+    "title": "Recuperar un informe",
+    "lead": "Abre el respaldo de una evaluación publicada en Librerías Pictos para volver a generar su informe PDF y sus datos completos.",
+    "file": "Respaldo de la evaluación (JSON)",
+    "privacy": "El archivo se lee en este navegador: no se envía ni se guarda.",
+    "invalid": "Este archivo no es un respaldo de evaluación o está dañado. Descárgalo de nuevo desde la administración de Librerías Pictos.",
+    "person": "Quién evaluó",
+    "date": "Fecha de la evaluación",
+    "code": "Código",
+    "pictograms": "Pictogramas evaluados",
+    "count": "{completed} de {total}",
+    "missing": "Pictogramas evaluados cuya imagen ya no está en el catálogo: {count}. No aparecen en el informe."
   }
 }

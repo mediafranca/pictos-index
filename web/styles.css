@@ -609,3 +609,9 @@ textarea { min-height: 9rem; resize: vertical; }
 .publish-box ul { margin: .5rem 0 1rem; padding-left: 1.2rem; }
 .publish-box li + li { margin-top: .35rem; }
 .eval-position-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin: 0; }
+
+/* Rebuilding the report of a published evaluation */
+.report-file { display: grid; gap: .4rem; margin: 1rem 0 .4rem; }
+.report-facts { display: grid; grid-template-columns: minmax(9rem, auto) 1fr; gap: .45rem 1.2rem; margin: 1rem 0; }
+.report-facts dt { color: var(--ink-soft); }
+.report-facts dd { margin: 0; font-weight: 600; }

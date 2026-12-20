@@ -39,6 +39,7 @@ export function buildContribution({ library, keys, aacRelations, instrumentVersi
       key,
       guess: record.guessSkipped ? null : record.guess.trim().slice(0, MAX_GUESS),
       seconds: times.length ? Math.min(86400, Math.round(times.reduce((sum, ms) => sum + ms, 0) / 1000)) : null,
+      timing: Object.fromEntries(Object.entries(record.timing || {}).map(([question, entry]) => [question, Math.min(86400000, entry.ms)])),
       scores: record.scores,
     });
   });

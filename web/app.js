@@ -2,6 +2,7 @@ import { applyTranslations, getLocale, initI18n, marked, setLocale, t } from "./
 import { initCoordination, isCoordinationRequested } from "./coordination.js";
 import { libraryHash } from "./protocol.js";
 import { readLibraryAddress } from "./library-address.js";
+import { BACKUP_ORIGINS, readBackup } from "./backup.js";
 import {
   CATALOGUE, PUBLISHING_CONSENT, buildContribution, catalogueId, contentKeys, createWithdrawalKey, estimateMinutes, sendContribution, withdrawContribution,
 } from "./publishing.js";
@@ -68,6 +69,7 @@ const state = {
   choosing: false,
   publication: null, // { key, acceptedAt, sentAt, code } once the person accepts
   contentKeys: null,
+  backup: null, // a published evaluation opened to rebuild its report; nothing is saved or sent
   evalIndex: 0,
   qIndex: 0,
   setIndex: 0,
@@ -114,7 +116,7 @@ async function init() {
   state.rubric = await loadRubric();
   loadEvaluatorProfile();
   updateStepLocks();
-  if (LIBRARY_URL && !isCoordinationRequested()) loadLinkedLibrary();
+  if (LIBRARY_URL && !isCoordinationRequested() && !isReportRequested()) loadLinkedLibrary();
   if (isCoordinationRequested()) {
     initCoordination();
     el.homeScreen.classList.add("hidden");
@@ -123,8 +125,84 @@ async function init() {
   }
   // A panel link (?p, ?forma or ?lib) is an invitation to evaluate: open the instrument,
   // not the home page.
-  if (PROTOCOL_FORM || LIBRARY_URL) openEvaluator(false);
+  if (isReportRequested()) openReportScreen();
+  else if (PROTOCOL_FORM || LIBRARY_URL) openEvaluator(false);
   else showHome(false);
+}
+
+// ── Rebuilding the report of a published evaluation (?informe) ──
+
+function isReportRequested() {
+  return new URLSearchParams(window.location.search).has("informe");
+}
+
+function openReportScreen() {
+  el.homeScreen.classList.add("hidden");
+  el.reportScreen.classList.remove("hidden");
+  el.reportInput.addEventListener("change", async () => {
+    const file = el.reportInput.files[0];
+    el.reportInput.value = "";
+    if (!file) return;
+    let data = null;
+    try { data = JSON.parse(await file.text()); } catch { /* Reported below as another kind of file. */ }
+    openBackup(data);
+  });
+  // The catalogue's administration opens this page and hands the backup over, window to window.
+  if (!window.opener) return;
+  window.addEventListener("message", (event) => {
+    if (event.source === window.opener && BACKUP_ORIGINS.includes(event.origin)) openBackup(event.data);
+  });
+  window.opener.postMessage("pictos-index:report-ready", "*"); // says nothing but that the page is open
+}
+
+function openBackup(data) {
+  const backup = readBackup(data, DIMENSIONS.map((dimension) => dimension.key));
+  const items = backup ? parseLibraryPayload({ rows: backup.rows }).items : [];
+  if (!backup || items.length !== backup.records.length) {
+    el.reportStatus.textContent = t("report.invalid");
+    return;
+  }
+  const { library, evaluation } = backup;
+  state.backup = backup;
+  state.library = describeLibrary({ type: "evaluation_backup", config: { ...library.config, name: library.name } }, items, `${sanitizeFilename(library.name || "library")}-${evaluation.code}.json`);
+  state.allItems = items;
+  state.items = items;
+  state.evaluations = new Map(backup.records.map((record) => [record.itemId, record]));
+  state.libraryAssessment = { scores: { coherence: evaluation.set.coherence, grammar: evaluation.set.grammar }, updatedAt: evaluation.updatedAt };
+  state.evaluatorProfile = { aacRelations: evaluation.aacRelations };
+  state.assessment = { id: evaluation.code, startedAt: null, completedAt: evaluation.updatedAt };
+  renderReport();
+  el.reportResult.focus({ preventScroll: true });
+}
+
+const RELATION_KEYS = { persona_usuaria: "user", familiar_cuidador: "carer", profesional_caa: "professional", investigacion_diseno: "researcher", sin_experiencia: "none" };
+
+function renderReport() {
+  if (!state.backup) return;
+  const { library, evaluation } = state.backup;
+  const { overallAverage, completedItems } = buildSummary();
+  el.reportStatus.textContent = "";
+  el.reportResult.classList.remove("hidden");
+  el.reportName.textContent = library.name || t("library.untitled");
+  const rows = [
+    ["report.person", evaluation.aacRelations.map((key) => t(`profile.${RELATION_KEYS[key] || "none"}`)).join(" · ")],
+    ["report.date", formatPdfDate(evaluation.updatedAt)],
+    ["report.code", evaluation.code],
+    ["report.pictograms", t("report.count", { completed: completedItems, total: library.available })],
+    ["pdf.overallScore", formatPdfScore(overallAverage)],
+    ["audit.coherenceTitle", String(evaluation.set.coherence)],
+    ["audit.grammarTitle", String(evaluation.set.grammar)],
+  ];
+  el.reportFacts.replaceChildren(...rows.flatMap(([key, value]) => {
+    const term = document.createElement("dt");
+    term.textContent = t(key);
+    const detail = document.createElement("dd");
+    detail.textContent = value;
+    return [term, detail];
+  }));
+  el.reportMissing.textContent = evaluation.missing ? t("report.missing", { count: evaluation.missing }) : "";
+  el.reportActions.append(el.auditPdfBtn, el.auditExportBtn); // the same buttons as at the end of an evaluation
+  el.auditPdfBtn.disabled = false;
 }
 
 function openEvaluator(moveFocus = true) {
@@ -144,7 +222,7 @@ function bindElements() {
     "questionPanel", "phraseLine", "evalImage", "guessStage", "guessText", "saveGuessBtn", "skipGuessBtn",
     "dimensionStage", "dimensionTitle", "dimensionDescription", "dimensionOptions",
     "useStage", "useScenario", "useReason", "evalBackBtn",
-    "doneIntro", "doneStatus", "step4Title", "choicePanel", "choiceTools", "choiceGrid", "choiceEstimate", "choiceAllBtn", "choiceNoneBtn", "choiceConfirmBtn", "changeChoiceBtn", "moreBtn",
+    "doneIntro", "doneStatus", "step4Title", "reportScreen", "reportInput", "reportStatus", "reportResult", "reportName", "reportFacts", "reportMissing", "reportActions", "choicePanel", "choiceTools", "choiceGrid", "choiceEstimate", "choiceAllBtn", "choiceNoneBtn", "choiceConfirmBtn", "changeChoiceBtn", "moreBtn",
     "evalProgress", "publishBox", "publishOffer", "publishState", "publishBtn", "publishStatus", "publishRetryBtn", "publishCode", "publishLink", "withdrawBtn", "doneActions", "auditExportBtn", "auditPdfBtn", "shareJsonBtn",
   ];
   ids.forEach((id) => { el[id] = document.getElementById(id); });
@@ -267,11 +345,12 @@ function onLanguageChange(event) {
     else if (state.items.length) renderCurrentEvalItem();
   }
   if (!el.step4.classList.contains("hidden")) renderDone();
+  renderReport();
 }
 
 function showHome(moveFocus = true) {
-  if (isCoordinationRequested()) {
-    window.location.search = ""; // leave the coordination screen
+  if (isCoordinationRequested() || isReportRequested()) {
+    window.location.search = ""; // leave the coordination or the report screen
     return;
   }
   el.evaluatorShell.classList.add("hidden");
@@ -409,30 +488,10 @@ function loadLibraryPayload(payload, fileName, { reportInvalid = true, address =
     return false;
   }
 
-  const imageFormats = items.reduce((counts, item) => {
-    counts[item.imageFormat] = (counts[item.imageFormat] || 0) + 1;
-    return counts;
-  }, {});
-
   state.allItems = items;
   state.items = items;
-  state.library = {
-    fileName,
-    type: payload.type || "library_dump",
-    version: payload.appVersion || payload.version || "",
-    schemaVersion: payload.schemaVersion || null,
-    name: payload.config && payload.config.name ? payload.config.name : "",
-    model: payload.config && payload.config.generationModel ? payload.config.generationModel : "",
-    timestamp: payload.timestamp || null,
-    author: payload.config && (payload.config.credits || payload.config.author) ? (payload.config.credits || payload.config.author) : "",
-    imageFormats,
-    domainContext: String(payload.config?.domainContext || "").trim() || null,
-    contentHash: null,
-    catalogueId: PROTOCOL_FORM ? null : catalogueId(address),
-    key: buildLibraryStorageKey(payload, items)
-      + (PROTOCOL_FORM ? `:${PROTOCOL_VERSION}:${PROTOCOL_FORM}` : "")
-      + (PARTICIPANT ? `:p${PARTICIPANT}` : ""),
-  };
+  state.library = describeLibrary(payload, items, fileName);
+  if (!PROTOCOL_FORM) state.library.catalogueId = catalogueId(address);
 
   state.evalIndex = 0;
   state.qIndex = 0;
@@ -462,6 +521,31 @@ function loadLibraryPayload(payload, fileName, { reportInvalid = true, address =
   // (unless the library came with the link and the person is still on another step).
   if (!el.step2.classList.contains("hidden")) el.step2Title.focus({ preventScroll: true });
   return true;
+}
+
+function describeLibrary(payload, items, fileName) {
+  const imageFormats = items.reduce((counts, item) => {
+    counts[item.imageFormat] = (counts[item.imageFormat] || 0) + 1;
+    return counts;
+  }, {});
+
+  return {
+    fileName,
+    type: payload.type || "library_dump",
+    version: payload.appVersion || payload.version || "",
+    schemaVersion: payload.schemaVersion || null,
+    name: payload.config && payload.config.name ? payload.config.name : "",
+    model: payload.config && payload.config.generationModel ? payload.config.generationModel : "",
+    timestamp: payload.timestamp || null,
+    author: payload.config && (payload.config.credits || payload.config.author) ? (payload.config.credits || payload.config.author) : "",
+    imageFormats,
+    domainContext: String(payload.config?.domainContext || "").trim() || null,
+    contentHash: null,
+    catalogueId: null,
+    key: buildLibraryStorageKey(payload, items)
+      + (PROTOCOL_FORM ? `:${PROTOCOL_VERSION}:${PROTOCOL_FORM}` : "")
+      + (PARTICIPANT ? `:p${PARTICIPANT}` : ""),
+  };
 }
 
 // In the protocol the PDF report (six ratings per pictogram) does not apply, and the
@@ -1418,7 +1502,7 @@ function buildLibraryStorageKey(payload, items) {
 }
 
 function persistEvaluations() {
-  if (!state.library) return;
+  if (!state.library || state.backup) return;
   const key = LIBRARY_STORAGE_PREFIX + state.library.key;
   if (!state.assessment) state.assessment = createAssessmentIdentity();
   const isComplete = (state.items.length > 0 || Boolean(state.choice))
@@ -1544,6 +1628,16 @@ function offerShare(payload, fileName) {
   el.shareJsonBtn.onclick = () => navigator.share({ files: [file], title: fileName }).catch(() => {});
 }
 
+const availableCount = () => state.backup?.library.available ?? state.allItems.length;
+
+function restoredFrom() {
+  const { library, evaluation } = state.backup;
+  return {
+    catalogue: library.address, code: evaluation.code, consent: evaluation.consent, status: evaluation.status,
+    publishedAt: evaluation.publishedAt, updatedAt: evaluation.updatedAt, missing: evaluation.missing, rebuiltWith: APP_VERSION,
+  };
+}
+
 function buildExportPayload() {
   const items = state.items.map((item, index) => {
     const record = state.evaluations.get(item.id) || null;
@@ -1571,20 +1665,22 @@ function buildExportPayload() {
 
   const payload = {
     schemaVersion: "pictos-index-library-evaluation-1.7.0",
-    instrumentVersion: APP_VERSION,
+    instrumentVersion: state.backup ? state.backup.evaluation.instrumentVersion : APP_VERSION,
     exportedAt: new Date().toISOString(),
-    uiLocale: getLocale(),
+    uiLocale: state.backup?.evaluation.locale || getLocale(),
+    // Only in a report rebuilt from the community catalogue.
+    ...(state.backup ? { restoredFrom: restoredFrom() } : {}),
     evaluation: state.assessment || createAssessmentIdentity(),
     library: state.library,
     evaluator: state.evaluatorProfile,
     protocol: state.protocol || null,
     // Conditions of presentation: each answer also carries the image size it was shown at.
-    presentation: {
+    presentation: state.backup ? null : {
       devicePixelRatio: window.devicePixelRatio || 1,
       viewport: [window.innerWidth, window.innerHeight],
     },
     // The averages are of the chosen pictograms, not of the whole library.
-    selection: { chosen: state.items.length, available: state.allItems.length },
+    selection: { chosen: state.items.length, available: availableCount() },
     summary: buildSummary(),
     libraryAssessment: {
       scores: {
@@ -1711,8 +1807,12 @@ function drawPdfCover(pdf, payload) {
   pdf.setFont(pdfFont, "normal");
   pdf.setTextColor(...PDF_SOFT);
   pdf.setFontSize(10);
-  pdf.text(t("pdf.completedItems", { completed: summary.completedItems, total: state.allItems.length }), 18, 132);
-  pdf.text(t("pdf.exportedAt", { date: formatPdfDate(payload.exportedAt) }), 18, 140);
+  pdf.text(t("pdf.completedItems", { completed: summary.completedItems, total: availableCount() }), 18, 132);
+  pdf.text(t(state.backup ? "pdf.restoredAt" : "pdf.exportedAt", {
+    date: formatPdfDate(payload.exportedAt),
+    evaluated: formatPdfDate(state.backup?.evaluation.updatedAt),
+    code: state.backup?.evaluation.code,
+  }), 18, 140);
   pdf.text(t("pdf.locale", { locale: payload.uiLocale }), 18, 148);
 
   pdf.setFillColor(253, 246, 227);
@@ -1720,7 +1820,7 @@ function drawPdfCover(pdf, payload) {
   pdf.roundedRect(18, 160, 260, 25, 3, 3, "FD");
   pdf.setTextColor(146, 64, 14);
   pdf.setFont(pdfFont, "bold");
-  pdf.text(t("prototype.title", { version: APP_VERSION }), 25, 171);
+  pdf.text(t("prototype.title", { version: payload.instrumentVersion }), 25, 171);
   pdf.setTextColor(...PDF_SOFT);
   pdf.setFont(pdfFont, "normal");
   pdf.setFontSize(9);
@@ -1982,7 +2082,7 @@ function downloadJson(payload, fileName) {
 }
 
 function sanitizeFilename(value) {
-  return value.replace(/[^a-z0-9._-]/gi, "_").replace(/_+/g, "_");
+  return value.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9._-]/gi, "_").replace(/_+/g, "_");
 }
 
 function escapeHtml(text) {
